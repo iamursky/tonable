@@ -1,6 +1,7 @@
 # Tonable tools
 
-Tonable 0.6.1 exposes 31 MCP tools. Use `live_status` first, then read the target
+Tonable exposes 33 MCP tools; release 0.6.1 has 31, without `music_guide` and
+`review_music`. Use `live_status` first, then read the target
 before editing it. Tool descriptions and input schemas provide the full argument
 lists. Most edits form one Live undo step; `batch` groups several edits into one.
 Undo history is shared with every person and controller working in the Set.
@@ -99,6 +100,18 @@ not from a probe.
 |---|---|
 | `arrangement` | List timeline clips (with `t0/a1` addresses, types and take lanes); place a scene, copy or *new:* move clips, create/delete clips, *new:* add a take lane, add/rename/delete locators |
 | `batch` | Run several commands in order as one undo step |
+
+## Musical help
+
+| Tool | Purpose |
+|---|---|
+| `music_guide` | Short production guides: `workflow`, `drums`, `harmony`, `melody_bass`, `arrangement`, `mix`, `genres`; works without Live |
+| `review_music` | Check MIDI in Session or Arrangement: flat velocity, equal bars, close chords in the low register, chord jumps, notes outside a given `key`, shared low end, sections without change |
+
+`review_music` reads notes and clip positions only. It cannot hear sound, does not
+unroll loops, and its findings are hints, not errors. It stops after 100 clips and says
+how many it skipped. The sources of the guides and their licenses are in
+[knowledge](knowledge.md). Both tools were tested with a fake Live API only.
 
 ## Interface, grooves and the long tail
 
