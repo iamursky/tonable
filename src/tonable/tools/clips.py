@@ -2,9 +2,11 @@
 
 from typing import Annotated, Literal
 
+from mcp.server.fastmcp.exceptions import ToolError
 from mcp.types import ToolAnnotations
 from pydantic import BeforeValidator, Field, WithJsonSchema
 
+from tonable import feel
 from tonable.server import call, mcp, read_only
 from tonable.tools import changes, empty_to, objects_or_names, text
 
@@ -170,6 +172,7 @@ def edit_notes(
             "probability",
             "velocity_deviation",
             "release_velocity",
+            "humanize",
         ],
         Field(description="What to do with the chosen notes."),
     ],
@@ -188,17 +191,31 @@ def edit_notes(
     length_beats: text("For length: new note length in beats.") = "",
     value: text(
         "For probability (0-1), velocity_deviation (-127 to 127) and "
-        "release_velocity (0-127)."
+        "release_velocity (0-127). For humanize: how much, 0-1; 1 is as loose as "
+        "the drummers, empty is 0.5."
     ) = "",
+    style: Annotated[
+        Literal[feel.STYLES],
+        BeforeValidator(empty_to("any")),
+        Field(description="For humanize: whose drumming to follow; any is all."),
+    ] = "any",
 ) -> dict:
     """Change some notes of a MIDI clip without rewriting it: delete, transpose,
     shift in time, quantize starts to a grid, set velocity or length, mute or
     unmute, set probability, velocity deviation or release velocity.
 
+    humanize gives drum notes on the 16th grid the timing and velocity measured from
+    real drummers. Use it once, last, on played styles; techno, house and trap drums
+    usually stay on the grid. It does not work inside batch and drops per-note
+    expression (MPE).
+
     Choose notes by start time (from_beats/to_beats) and pitches; with neither, all
     notes. Notes that would leave the MIDI range or the clip start are skipped and
     listed. One undo step. To replace all notes use write_clip.
     """
+    if action == "humanize":
+        where = {"track": track, "slot": slot, "clip": clip}
+        return _humanize(where, from_beats, to_beats, pitches, value, style)
     return call(
         "edit_notes",
         {
@@ -217,3 +234,55 @@ def edit_notes(
             "value": value,
         },
     )
+
+
+def _humanize(where, from_beats, to_beats, pitches, value, style):
+    try:
+        first = float(from_beats) if from_beats else 0.0
+        last = float(to_beats) if to_beats else float("inf")
+        amount = float(value) if value else 0.5
+    except ValueError:
+        amount = -1
+    if not 0 <= amount <= 1:
+        raise ToolError("bad_params: beats must be numbers and value from 0 to 1")
+    clip = call("read_clip", where)
+    if "notes" not in clip:
+        raise ToolError("not_found: this is not a MIDI clip")
+    wanted = {str(pitch).strip().lower() for pitch in pitches}
+    chosen, kept = [], []
+    for note in clip["notes"]:
+        inside = first <= note["start"] < last and (
+            not wanted or {note["pitch"].lower(), str(note["midi"])} & wanted
+        )
+        (chosen if inside else kept).append(note)
+    pads = _pad_names(call("read_track", {"track": clip["track"]}))
+    tempo = call("read_set")["tempo"]
+    notes, changed = feel.humanize(chosen, tempo, style, amount, pads)
+    out = {"track": clip["track"], "action": "humanize", "style": style}
+    if changed:
+        written = call("write_clip", {**where, "notes": kept + notes})
+        out |= {k: written[k] for k in ("warning", "rejected") if k in written}
+    return out | {
+        "notes_matched": len(chosen),
+        "notes_changed": changed,
+        "notes_off_grid_kept": len(chosen) - changed,
+        "notes_total": len(clip["notes"]),
+    }
+
+
+def _pad_names(holder):
+    """{MIDI note: name} of every Drum Rack pad on the track."""
+    pads = {}
+    for device in holder.get("devices", []):
+        for chain in device.get("chains", []):
+            if chain.get("note"):
+                pads[_midi(chain["note"])] = chain["name"]
+            pads |= _pad_names(chain)
+    return pads
+
+
+def _midi(name):
+    """A note name as Tonable writes it (C3 = 60) as a MIDI number."""
+    letter = name.rstrip("-0123456789")
+    octave = int(name[len(letter) :])
+    return "C C# D D# E F F# G G# A A# B".split().index(letter) + 12 * (octave + 2)

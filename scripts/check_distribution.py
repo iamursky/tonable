@@ -19,7 +19,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 # Tools the server must list; update when a tool is added or removed.
-EXPECTED_TOOLS = 31
+EXPECTED_TOOLS = 34
 
 
 def run(command, cwd, env):

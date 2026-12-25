@@ -4,7 +4,7 @@
 
 Tonable connects a local MCP assistant to **Ableton Live 12.4+**. Read a Live Set,
 load devices and presets, write MIDI notes, shape automation and arrange scenes
-through 31 tools. Tonable runs on your Mac: the assistant starts an MCP server over
+through 34 tools. Tonable runs on your Mac: the assistant starts an MCP server over
 stdio, and a Remote Script executes commands inside Live.
 
 Version **0.6.1**. The tools were exercised in Live **12.4.16**, including most of
@@ -34,6 +34,9 @@ disposable Set. Tonable is an independent project, unaffiliated with Ableton AG.
   and locators.
 - Drive Live's windows, selection and browser preview; tune the groove pool.
 - Reach any other Live API member with the guarded `live_api` tool.
+- Give the assistant short production guides (drums, harmony, arrangement, mix,
+  genres) and check the written MIDI for common weak points.
+- Record what Live plays and measure loudness, peaks, frequency balance and stereo.
 - Group edits into one undo step with `batch`; inspect `.adg` and `.adv` files
   without opening Live.
 

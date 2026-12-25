@@ -66,6 +66,14 @@ value. Envelope events are written from the last time backward so segment ends
 exist before curve coefficients are set. Coincident events preserve jump order;
 readback accounts for Live's float32 event times.
 
+## Musical knowledge
+
+Tonable has no model of its own: the client's model writes the music. `guides/*.md` give
+it short production rules through `music_guide`, one topic at a time, so they use little
+context. `review.py` checks notes after writing. Both live in the MCP server and need no
+change in the Remote Script. `audio.py` measures a file that `listen` recorded from the
+Main output; it needs numpy, loaded on first use. See [knowledge](knowledge.md) for sources and rules.
+
 ## Property tables and clip addresses
 
 Most Live properties are plain values (a clip's launch mode, the Set's record

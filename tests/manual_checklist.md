@@ -12,7 +12,7 @@ else controlling Live: its undo history is shared.
    then run `tonable install --replace`. Restart Live, select Tonable as a Control
    Surface (Input and Output: None), and run `tonable doctor`. For a custom
    library, pass `--user-library PATH` to installation and doctor.
-2. Reconnect Tonable in your MCP client so it discovers the current 31 tools.
+2. Reconnect Tonable in your MCP client so it discovers the current 34 tools.
 3. Call `live_status` and `read_set`; compare the result with Live.
 
 ## Editing checks
@@ -20,6 +20,8 @@ else controlling Live: its undo history is shared.
 - `create_track` → `write_clip` with a chord and one invalid note (`H3`) →
   `read_clip`. Confirm the valid notes are written and the invalid one is rejected.
 - `edit_notes`: transpose, quantize and change velocity for selected pitches.
+- `edit_notes` `humanize` with `style: rock` on a Drum Rack clip: hits move a little and
+  velocity gets a shape; one undo brings the old notes back.
 - `update_track`: volume `-6` reads as `-6.0 dB`, pan `25L`, send A `-12`.
 - `find_in_library`: search with and without `limit`, refresh the cache.
 - `load_device`: Reverb by name, a preset by browser path and name, and a pack
@@ -37,6 +39,15 @@ else controlling Live: its undo history is shared.
   visually in Live; it cannot be read back through the API.
 - `inspect_preset_file`: inspect a permitted `.adg`/`.adv`; reject a file outside
   the supported library roots.
+
+- `music_guide`: read `drums`. `review_music` on a scene with a Drum Rack, a bass and a
+  chord clip: drums must get no key or chord findings, and the undo history must not
+  change. Then `where: arrangement`: compare `sections` with the timeline.
+
+- `listen`: `start` with 8 bars of an Arrangement, then `finish`. The recording must
+  start at the asked bar, the temporary track must be gone, and the loop must be as
+  before. Export the same bars by hand, put the file on an audio track and `measure` it:
+  loudness must match within 0.5 LU. Repeat with `scene`, and with a count-in set.
 
 ## Checks for the 0.6 additions
 
