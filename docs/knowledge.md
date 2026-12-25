@@ -18,6 +18,8 @@ checked on 25 December 2026.
 
 | Source | What it gives | License |
 |---|---|---|
+| [Lakh MIDI Dataset](https://colinraffel.com/projects/lmd/) | What bass, melody, drums, voicing and form do in songs, see below | CC BY 4.0 |
+| [Chordonomicon](https://arxiv.org/abs/2410.22046) | Chord progressions and sections, see below | CC BY-NC 4.0 |
 | [Groove MIDI Dataset](https://magenta.tensorflow.org/datasets/groove) | Timing and velocity of real drummers, see below | CC BY 4.0 |
 | [EDMProd: Wavetable](https://www.edmprod.com/ableton-wavetable/), [Operator](https://www.edmprod.com/ableton-operator/) | Bass, pad and FM settings | No license stated |
 | [bonedo: Drift](https://www.bonedo.de/artikel/ableton-live-instrumente-5-schnelles-sounddesign-mit-ableton-drift/) | Drift bass and pad settings | No license stated |
@@ -54,12 +56,48 @@ action=humanize and the drums guide use them. To compute the file again:
 - Fills: 638 recordings, median length 3.5 beats, 4.7 hits per beat, 44 % snare, 28 %
   toms, second half 16 % louder.
 
+## Numbers from Lakh MIDI
+
+`src/tonable/songs.json` holds percentiles over 14,452 songs, no notes.
+`music_guide` topic=songs prints them, and `review_music` with a genre reports bass and
+melody parts outside the 10th to 90th percentile. To compute the file again, see the
+top of `scripts/song_stats.py`.
+
+- One file per song, the one that matches the recording best, and only 4/4. Broken files
+  are skipped.
+- Genres come from the MSD Allmusic assignments of
+  [TU Wien](http://www.ifs.tuwien.ac.at/mir/msd/), which state no license; they are used
+  only to group songs and are not stored. Songs without a genre count for `any`. A number
+  needs 50 songs; with fewer, the guide shows `any` and says so. That is why reggae has
+  only chords, and hip-hop and R&B have no melody numbers of their own.
+- The files are transcriptions by fans, mostly of songs before 2010. Bass is found by
+  its General MIDI program, melody by the track name (vocal, melody).
+- Many files were played live, so exact repeats are fewer than on a grid. Velocity is
+  not used: it says more about the author of the file than about the song.
+
+## Numbers from Chordonomicon
+
+`src/tonable/noncommercial/chords.json` keeps the license of the dataset, CC BY-NC 4.0,
+and is the only file that does. Do not copy its numbers into the MIT guides. The owner
+decided on 25 December 2026 that Tonable is for non-commercial use. Without the file
+everything else works. To compute it again:
+
+    uv run python scripts/chord_stats.py path/to/chordonomicon_v2.csv
+
+- The [authors' page](https://github.com/spyroskantarelis/chordonomicon) said on
+  25 December 2026 that the dataset is temporarily not available, without a reason. The
+  file came from a [copy on Hugging Face](https://huggingface.co/datasets/Musictheory94/Chordonomicon)
+  under the same license; SHA-256 `9d2f4ccdc876a4e816712f128e4772b2af558c2a2923cce5be3a0364fbad9a8d`.
+  Check the authors' page before a release.
+- 679,807 rows, 673,688 different songs. The chords were written by users of a chord
+  site, often in a simple form: sevenths and slash chords are too rare in the numbers.
+- The key is an estimate: the one in which most chords fit, with extra weight for the
+  first, the last and the most common chord.
+
 ## Read, not used yet
 
 | Source | Use later | License |
 |---|---|---|
-| [Lakh MIDI Dataset](https://colinraffel.com/projects/lmd/) | Not downloaded yet. Statistics of real songs; the files came from the open web and their authors are mostly unknown | CC BY 4.0 |
-| [Chordonomicon](https://huggingface.co/datasets/ailsntua/Chordonomicon) | Not downloaded yet. Non-commercial license: ask the owner before use. Chord statistics from 666,000 songs | CC BY-NC 4.0 |
 | [MIT 21M.380](https://ocw.mit.edu/courses/21m-380-music-and-technology-recording-techniques-and-audio-production-fall-2016/) | Recording, mixing, mastering | CC BY-NC-SA 4.0 |
 | [Computational Music Synthesis](https://people.cs.gmu.edu/~sean/book/synthesis/) | Sound design theory | CC BY-ND 3.0 US |
 | [Introduction to Computer Music](https://cmtext.com/) | Acoustics, MIDI, synthesis | Copyright, free to read |

@@ -5,12 +5,13 @@ from typing import Annotated, Literal
 from mcp.server.fastmcp.exceptions import ToolError
 from pydantic import BeforeValidator, Field
 
-from tonable import guides, review
+from tonable import guides, review, songs
 from tonable.server import call, mcp, read_only
 from tonable.tools import empty_to, text
 
 # Each clip is one request to Live, so a huge Set is reviewed in parts.
 MAX_CLIPS = 100
+TOPICS = (*guides.TOPICS, "songs")
 
 NOT_CHECKED = (
     "Only notes and clip positions were checked. Sound, balance, loudness, audio clips "
@@ -22,24 +23,30 @@ NOT_CHECKED = (
 @mcp.tool(annotations=read_only("Music production guide"))
 def music_guide(
     topic: Annotated[
-        Literal[guides.TOPICS],
+        Literal[TOPICS],
         BeforeValidator(empty_to("workflow")),
         Field(
             description=(
                 "workflow: the steps from idea to full track. drums: patterns, swing, "
                 "velocity. harmony: chords and voicing. melody_bass. sound: presets "
                 "and synth settings per role. arrangement: sections and energy. "
-                "mix: low end, space, levels. genres: tempo, drums and shape per genre."
+                "mix: low end, space, levels. genres: tempo, drums and shape. "
+                "songs: numbers measured in thousands of songs, for `genre`."
             )
         ),
     ] = "workflow",
+    genre: Annotated[
+        Literal[songs.GENRES],
+        BeforeValidator(empty_to("any")),
+        Field(description="Only for topic=songs. Take the nearest one."),
+    ] = "any",
 ) -> str:
     """Short production guide with numbers you can use in Tonable calls.
 
     Read workflow and genres before you write a track, beat or loop, then the topic
     for each part just before you write it. Works without Live.
     """
-    return guides.read(topic)
+    return songs.guide(genre) if topic == "songs" else guides.read(topic)
 
 
 @mcp.tool(annotations=read_only("Review the music"))
@@ -60,10 +67,22 @@ def review_music(
     key: text(
         'Check notes against this key, e.g. "A minor" or "F# dorian". Empty: no check.'
     ) = "",
+    genre: Annotated[
+        Literal[("", *songs.GENRES)],
+        BeforeValidator(empty_to("")),
+        Field(
+            description=(
+                "Compare bass and melody parts with songs of this genre: density, "
+                "rhythm, range, leaps. Parts are found by track or clip name (bass, "
+                "808, sub; lead, melody, vocal, hook). 4/4 only. Empty: no comparison."
+            )
+        ),
+    ] = "",
 ) -> dict:
     """Check written MIDI for common weak points: flat velocity, bars that repeat
     without change, close chords in the low register, chords that jump, notes outside
     the key, two parts sharing the low end, and an arrangement that does not change.
+    With genre, also bass and melody parts that differ from most songs.
 
     Use it after writing parts and again after the arrangement. It reads notes only and
     cannot hear sound. Nothing in Live changes.
@@ -124,6 +143,12 @@ def review_music(
                 {"where": f"{address} {clip['name'] or name}", **f}
                 for f in review.review_clip(clip, drums[path], bar, pitches)
             ]
+            part = songs.role(clip["name"] or "") or songs.role(name)
+            if genre and part and not drums[path] and bar == 4:
+                findings += [
+                    {"where": f"{address} {clip['name'] or name}", **f}
+                    for f in songs.compare(review.heard_notes(clip), part, genre)
+                ]
         if where == "session":
             findings += [{"where": group, **f} for f in review.low_overlap(pitched)]
 

@@ -1,6 +1,8 @@
 """music_guide and review_music, through the real command table and the fake Live."""
 
 import re
+import runpy
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -8,7 +10,7 @@ from mcp.server.fastmcp.exceptions import ToolError
 from test_integration import live, run_tool  # noqa: F401 - live is a fixture
 
 import fake_live
-from tonable import guides, review, server
+from tonable import guides, review, server, songs
 from tonable.tools import knowledge
 
 
@@ -218,3 +220,79 @@ def test_review_says_when_it_skips_clips(live, monkeypatch):  # noqa: F811
         write("t0", slot, [{"pitch": "C3", "start": 0, "length": 1, "velocity": 90}])
     out = run_tool("review_music")
     assert out["clips_checked"] == 1 and out["clips_skipped"] == 1
+
+
+# --- numbers from songs ------------------------------------------------------
+
+
+@pytest.mark.parametrize("genre", songs.GENRES)
+def test_song_numbers_are_complete_and_name_their_sources(genre):
+    body = songs.guide(genre)
+    assert len(body.split()) < 650 and "nan" not in body.lower()
+    for part in ("Form", "Drums", "Bass", "Melody", "Voicing", "Chord progressions"):
+        assert f"## {part}" in body
+    assert "CC BY 4.0" in body and "CC BY-NC 4.0" in body
+
+
+def test_song_guide_works_without_the_noncommercial_file(monkeypatch):
+    monkeypatch.setattr(songs, "_chords", dict)
+    body = songs.guide("pop")
+    assert "## Bass" in body
+    assert "progressions" not in body and "Chordonomicon" not in body
+
+
+def test_genre_belongs_to_the_songs_topic():
+    def read(**arguments):
+        return run_tool("music_guide", **arguments)["result"]
+
+    assert read(topic="songs", genre="rock") == songs.guide("rock")
+    assert read(topic="songs") == songs.guide("any")
+    assert read(topic="mix", genre="rock") == guides.read("mix")
+
+
+def test_parts_are_found_by_name():
+    names = ("Sub Bass", "808", "Bass_1", "Lead Synth", "Vocals", "Bass Drum", "Pad")
+    found = [songs.role(name) for name in names]
+    assert found == ["bass", "bass", "bass", "melody", "melody", None, None]
+
+
+def test_unusual_parts_are_compared_with_songs():
+    busy = [note(60 + 12 * (i % 2), i / 4) for i in range(64)]
+    found = said(songs.compare(busy, "melody", "any"))
+    assert "16.0 notes per bar" in found and "larger than a fourth" in found
+    # Eight notes in two bars: two repeats, steps, one leap back, half off the beat.
+    line = [(0, 64), (1, 64), (1.5, 62), (2.5, 60), (4, 62), (5, 64), (5.5, 67)]
+    line += [(6.5, 65)]
+    usual = [note(p, s + 8 * n) for n in range(4) for s, p in line]
+    assert songs.compare(usual, "melody", "any") == []
+    assert songs.compare(busy[:8], "melody", "any") == []
+
+
+def test_review_compares_named_parts_only_with_a_genre(live):  # noqa: F811
+    notes = [
+        {"pitch": "C1", "start": i / 4, "length": 0.2, "velocity": 60 + i % 40}
+        for i in range(64)
+    ]
+    write("t1", 0, notes, name="Bass")
+
+    def compared(**extra):
+        return "most rock songs have" in said(
+            run_tool("review_music", **extra)["findings"]
+        )
+
+    assert compared(genre="rock") and not compared()
+
+
+def test_chord_names_of_the_dataset():
+    path = Path(__file__).parents[1] / "scripts/chord_stats.py"
+    chord_stats = SimpleNamespace(**runpy.run_path(str(path)))
+    parse = chord_stats.parse
+    assert parse("Csus4") == (0, "maj", "sus4", False)
+    assert parse("Csmin7/B") == (1, "min", "min7", True)
+    assert parse("Bbdim")[:2] == (10, "dim") and parse("sC") is None
+    chords = [parse(c) for c in "Amin F C G Amin F C G".split()]
+    key = chord_stats.find_key(chords)
+    assert key == (9, "minor")
+    names = [chord_stats.degree(c, *key) for c in chords]
+    assert chord_stats.find_loop(names) == ("i", "VI", "III", "VII")
+    assert chord_stats.find_loop(names[:6]) is None

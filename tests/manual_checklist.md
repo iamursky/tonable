@@ -40,7 +40,7 @@ else controlling Live: its undo history is shared.
 - `inspect_preset_file`: inspect a permitted `.adg`/`.adv`; reject a file outside
   the supported library roots.
 
-- `music_guide`: read `drums`. `review_music` on a scene with a Drum Rack, a bass and a
+- `music_guide`: read `drums`, then `songs` with genre `pop`. `review_music` on a scene with a Drum Rack, a bass and a
   chord clip: drums must get no key or chord findings, and the undo history must not
   change. Then `where: arrangement`: compare `sections` with the timeline.
 
