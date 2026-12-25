@@ -8,7 +8,7 @@ Work in this order. Finish one step before you start the next.
    sections come from it by removing and changing parts.
 3. Drums and bass together. They must work alone before you add chords.
 4. Harmony, then one main idea (a hook). One lead part at a time is enough.
-5. Sounds. Use find_in_library and load_device. Choose sounds that fit the register of
+5. Sounds. Read the sound topic. Use find_in_library and load_device. Choose sounds that fit the register of
    each part. Change parts and sounds before you reach for EQ.
 6. Variation. Copy the idea and change one thing: rhythm, notes, harmony, sound or
    form. Make the next version from the last one, not from the original.

@@ -14,6 +14,16 @@ When incorporating third-party code, identify its source in the affected file
 and retain its copyright and license notice here. Keep upstream branding out of
 Tonable's product name and artwork.
 
+## Groove MIDI Dataset
+
+https://magenta.tensorflow.org/datasets/groove
+
+Copyright Google LLC, licensed under CC BY 4.0
+(https://creativecommons.org/licenses/by/4.0/). `src/tonable/feel.json` contains medians
+that Tonable computed from the recordings; the recordings are not included.
+Jon Gillick, Adam Roberts, Jesse Engel, Douglas Eck and David Bamman, "Learning to
+Groove with Inverse Sequence Transformations", ICML 2019.
+
 ## ableton-live-mcp
 
 https://github.com/wstierhout/ableton-live-mcp

@@ -27,9 +27,9 @@ def music_guide(
         Field(
             description=(
                 "workflow: the steps from idea to full track. drums: patterns, swing, "
-                "velocity. harmony: chords and voicing. melody_bass. arrangement: "
-                "sections and energy. mix: low end, space, levels. genres: tempo, "
-                "drums and shape per genre."
+                "velocity. harmony: chords and voicing. melody_bass. sound: presets "
+                "and synth settings per role. arrangement: sections and energy. "
+                "mix: low end, space, levels. genres: tempo, drums and shape per genre."
             )
         ),
     ] = "workflow",

@@ -25,20 +25,32 @@ Make it groove:
 - Swing in jazz is about 2:1 and gets more even at fast tempos.
 - Groove pool: Tonable cannot add grooves. If the pool is empty, write swing into the
   note starts.
-- Small offsets: a clap or snare can sit a few milliseconds early or late. Keep the
-  kick on the grid. Milliseconds to beats: ms * BPM / 60000.
+- Milliseconds to beats: ms * BPM / 60000.
 
-Velocity (starting values chosen for Tonable, not from a source):
-- Kick 110-120, backbeat 100-115, ghost notes 25-50.
-- Hats: strong 85-100, weak 50-70. Shape them in a pattern, not at random.
-- velocity_deviation 5-12 on hats and shakers adds small changes on each pass.
+How drummers play (medians of 396 recordings of 10 drummers):
+- The loudest hits of a drum are on the beat. As a share of that: hats 0.78 on the
+  off-beat 8th and about 0.6 on the 16ths between; snare ghost notes about 0.5, in soul
+  0.25; kick 0.7-0.75 on those 16ths.
+- 8ths are straight in rock, funk, soul and pop. In jazz the off-beat 8th sits near 0.63.
+- Snare hits on the second and fourth 16th come 5-6 ms late, in soul 18-24 ms.
+- Two drums on one beat are about 10 ms apart from hit to hit.
+- Kick after beat 1: rock at 2, then 2.5; funk at 2.5, then 0.5 and 0.75; soul at 2.5.
+
+Write played styles on the grid, then run edit_notes action=humanize with the nearest
+style: it adds this timing and velocity. Keep techno, house and trap on the grid; there
+is no data for them.
+
+Velocity (starting values chosen for Tonable, not from a source): kick 110-120, backbeat
+100-115. velocity_deviation 5-12 on hats and shakers adds small changes on each pass.
 
 Keep it alive:
 - Change something small every 4 bars and something clear every 8.
-- Fills last one bar or less. Often it is enough to remove the last two kicks.
+- Fills last one bar or less. Played ones: mostly snare and toms, 4-5 hits per beat, and
+  the second half is louder. Often it is enough to remove the last two kicks.
 - When hands play a fill, the hats usually stop.
 - Closed and open hat should not ring together: use a choke group.
 
-Sources: Open Music Theory, Drumbeats and Swing Rhythms (CC BY-SA 4.0); Witek et al.
+Sources: Groove MIDI Dataset (Google LLC, CC BY 4.0), measured by Tonable; Open Music
+Theory, Drumbeats and Swing Rhythms (CC BY-SA 4.0); Witek et al.
 2014, PMC3989225 (CC BY); attackmagazine.com Beat Dissected;
 native-instruments.com drum patterns; musicradar.com UK garage and drum and bass.

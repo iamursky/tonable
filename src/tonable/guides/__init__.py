@@ -11,6 +11,7 @@ TOPICS = (
     "drums",
     "harmony",
     "melody_bass",
+    "sound",
     "arrangement",
     "mix",
     "genres",

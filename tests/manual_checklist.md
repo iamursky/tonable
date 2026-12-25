@@ -20,6 +20,8 @@ else controlling Live: its undo history is shared.
 - `create_track` → `write_clip` with a chord and one invalid note (`H3`) →
   `read_clip`. Confirm the valid notes are written and the invalid one is rejected.
 - `edit_notes`: transpose, quantize and change velocity for selected pitches.
+- `edit_notes` `humanize` with `style: rock` on a Drum Rack clip: hits move a little and
+  velocity gets a shape; one undo brings the old notes back.
 - `update_track`: volume `-6` reads as `-6.0 dB`, pan `25L`, send A `-12`.
 - `find_in_library`: search with and without `limit`, refresh the cache.
 - `load_device`: Reverb by name, a preset by browser path and name, and a pack

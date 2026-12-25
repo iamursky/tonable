@@ -87,7 +87,7 @@ not from a probe.
 |---|---|
 | `read_clip` | Read a clip (`track` + `slot`, or `clip` `t0/s2` / `t0/a1`) with loop, settings and all MIDI notes; audio clips add file, warp and markers |
 | `write_clip` | Create or update a MIDI clip (also a timeline clip), replacing or adding notes; notes may carry *new:* `probability`, `velocity_deviation`, `release_velocity` |
-| `edit_notes` | Delete, transpose, shift, quantize, set velocity or length, *new:* mute, unmute, probability, velocity deviation, release velocity |
+| `edit_notes` | Delete, transpose, shift, quantize, set velocity or length, *new:* mute, unmute, probability, velocity deviation, release velocity; humanize drums from measured playing |
 | `update_clip` | *New.* Name, color, mute, loop and markers, time signature, launch mode and quantization, legato, clip scale, groove, stop button; audio warping, warp mode, gain, pitch; actions fire, stop, crop, duplicate loop, quantize, clear envelopes, move playing position, warp markers |
 | `create_audio_clip` | *New.* Put an audio file on an audio track, in a Session slot or at a bar |
 | `convert_audio` | *New.* Audio to MIDI (drums, melody, harmony), to Simpler, to Drum Rack, slices to Drum Rack, pad to track |
@@ -105,7 +105,7 @@ not from a probe.
 
 | Tool | Purpose |
 |---|---|
-| `music_guide` | Short production guides: `workflow`, `drums`, `harmony`, `melody_bass`, `arrangement`, `mix`, `genres`; works without Live |
+| `music_guide` | Short production guides: `workflow`, `drums`, `harmony`, `melody_bass`, `sound`, `arrangement`, `mix`, `genres`; works without Live |
 | `listen` | Record the Main output in real time and measure loudness, true peak, frequency bands, stereo and each 8 bars; `measure` does the same for an audio clip, such as a reference track |
 | `review_music` | Check MIDI in Session or Arrangement: flat velocity, equal bars, close chords in the low register, chord jumps, notes outside a given `key`, shared low end, sections without change |
 

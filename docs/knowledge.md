@@ -18,6 +18,11 @@ checked on 25 December 2026.
 
 | Source | What it gives | License |
 |---|---|---|
+| [Groove MIDI Dataset](https://magenta.tensorflow.org/datasets/groove) | Timing and velocity of real drummers, see below | CC BY 4.0 |
+| [EDMProd: Wavetable](https://www.edmprod.com/ableton-wavetable/), [Operator](https://www.edmprod.com/ableton-operator/) | Bass, pad and FM settings | No license stated |
+| [bonedo: Drift](https://www.bonedo.de/artikel/ableton-live-instrumente-5-schnelles-sounddesign-mit-ableton-drift/) | Drift bass and pad settings | No license stated |
+| [Aulart: kick with Operator](https://aulart.com/blog/create-a-custom-kick-drum-with-ableton-operator/), [Violet Recording: Operator](https://violetrecording.com/how-to-use-operator-in-ableton/) | Kick, bell, electric piano | No license stated |
+| [Live 12 manual: instruments](https://www.ableton.com/en/manual/live-instrument-reference) | What the Drift and Operator controls do | No reuse license |
 | [Open Music Theory](https://viva.pressbooks.pub/openmusictheory/) | Drumbeats, swing, chord loops, voicing, phrases, song form | CC BY-SA 4.0 |
 | [Syncopation, Body-Movement and Pleasure in Groove Music](https://pmc.ncbi.nlm.nih.gov/articles/PMC3989225/) | Medium syncopation works best | CC BY |
 | [Beat Kitchen: Arrangement and Energy](https://beatkitchen.io/guides/electronic-music/06-arrangement-and-energy/) | 8-bar blocks, builds, track length | CC BY-NC-SA 4.0 |
@@ -35,13 +40,26 @@ checked on 25 December 2026.
 | [Libretto](https://arxiv.org/abs/2606.22708) | Write, measure, revise works better than one try | Not checked |
 | [LLMs and South Asian music](https://aclanthology.org/2026.findings-emnlp.626.pdf) | Notes in key do not prove style | Not checked |
 
+## Numbers from Groove MIDI
+
+`src/tonable/feel.json` holds medians, no notes from the recordings. `edit_notes`
+action=humanize and the drums guide use them. To compute the file again:
+
+    uv run --with mido python scripts/groove_stats.py path/to/groove
+
+- 491 beats in 4/4 were read. 396 are straight and were used; swung ones do not fit a
+  16th grid. That is why jazz has no style of its own.
+- A style needs 10 recordings and 3 drummers. The set has almost no electronic music.
+- Offsets are relative to each recording, so a constant delay does not count.
+- Fills: 638 recordings, median length 3.5 beats, 4.7 hits per beat, 44 % snare, 28 %
+  toms, second half 16 % louder.
+
 ## Read, not used yet
 
 | Source | Use later | License |
 |---|---|---|
-| [Groove MIDI Dataset](https://magenta.tensorflow.org/datasets/groove) | Real velocity and timing from drummers, 1,150 MIDI files | CC BY 4.0 |
-| [Lakh MIDI Dataset](https://colinraffel.com/projects/lmd/) | Statistics of real songs; the files came from the open web and their authors are mostly unknown | CC BY 4.0 |
-| [Chordonomicon](https://huggingface.co/datasets/ailsntua/Chordonomicon) | Chord statistics from 666,000 songs | CC BY-NC 4.0 |
+| [Lakh MIDI Dataset](https://colinraffel.com/projects/lmd/) | Not downloaded yet. Statistics of real songs; the files came from the open web and their authors are mostly unknown | CC BY 4.0 |
+| [Chordonomicon](https://huggingface.co/datasets/ailsntua/Chordonomicon) | Not downloaded yet. Non-commercial license: ask the owner before use. Chord statistics from 666,000 songs | CC BY-NC 4.0 |
 | [MIT 21M.380](https://ocw.mit.edu/courses/21m-380-music-and-technology-recording-techniques-and-audio-production-fall-2016/) | Recording, mixing, mastering | CC BY-NC-SA 4.0 |
 | [Computational Music Synthesis](https://people.cs.gmu.edu/~sean/book/synthesis/) | Sound design theory | CC BY-ND 3.0 US |
 | [Introduction to Computer Music](https://cmtext.com/) | Acoustics, MIDI, synthesis | Copyright, free to read |
