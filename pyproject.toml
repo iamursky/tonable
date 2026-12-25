@@ -4,8 +4,13 @@ version = "0.6.1"
 description = "MCP server for Ableton Live 12: presets, devices, clips, envelopes and scenes"
 readme = "README.md"
 requires-python = ">=3.11"
-license = "MIT"
-license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
+# CC BY-NC covers only src/tonable/noncommercial, see LICENSE.md there.
+license = "MIT AND CC-BY-NC-4.0"
+license-files = [
+  "LICENSE",
+  "THIRD_PARTY_NOTICES.md",
+  "src/tonable/noncommercial/LICENSE.md",
+]
 authors = [{ name = "Ilya Amursky" }]
 keywords = ["ableton-live", "mcp", "midi", "music", "automation"]
 classifiers = [

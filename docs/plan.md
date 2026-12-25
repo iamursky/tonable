@@ -70,7 +70,8 @@ readback accounts for Live's float32 event times.
 
 Tonable has no model of its own: the client's model writes the music. `guides/*.md` give
 it short production rules through `music_guide`, one topic at a time, so they use little
-context. `review.py` checks notes after writing. Both live in the MCP server and need no
+context. `review.py` checks notes after writing. `songs.py` turns numbers
+measured in real songs into the `songs` topic and into limits for `review_music`. Both live in the MCP server and need no
 change in the Remote Script. `audio.py` measures a file that `listen` recorded from the
 Main output; it needs numpy, loaded on first use. See [knowledge](knowledge.md) for sources and rules.
 

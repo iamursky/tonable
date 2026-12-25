@@ -223,3 +223,5 @@ MIT notices are in [THIRD_PARTY_NOTICES.md](https://github.com/iamursky/tonable/
 
 Tonable is licensed under [MIT](https://github.com/iamursky/tonable/blob/v0.6.1/LICENSE), © 2026 Ilya Amursky. Ableton software and
 content are not included and remain subject to their own licenses.
+One data file, `src/tonable/noncommercial/chords.json`, is under CC BY-NC 4.0 instead: it
+may be used for non-commercial purposes only, and Tonable works without it.

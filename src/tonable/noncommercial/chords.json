@@ -1,0 +1,1835 @@
+{
+ "source": "Chordonomicon, Kantarelis et al. 2024, CC BY-NC 4.0; shares of songs, computed by scripts/chord_stats.py",
+ "license": "CC-BY-NC-4.0",
+ "genres": {
+  "any": {
+   "songs": 673688,
+   "minor": 0.31,
+   "different_chords": 5,
+   "chords_with": {
+    "seventh": 0.09,
+    "added": 0.02,
+    "power": 0.01,
+    "slash": 0.02,
+    "outside": 0.09
+   },
+   "sections": {
+    "songs": 396040,
+    "choruses": 2,
+    "with_bridge": 0.38,
+    "chorus_same_chords_as_verse": 0.32,
+    "chorus_has_new_chord": 0.51,
+    "chorus_starts_like_verse": 0.43,
+    "bridge_has_new_chord": 0.37,
+    "forms": {
+     "intro verse chorus verse chorus": 0.046,
+     "verse chorus verse chorus": 0.044,
+     "intro verse chorus verse chorus bridge chorus": 0.041,
+     "intro verse chorus verse chorus outro": 0.039
+    }
+   },
+   "verse": {
+    "is_loop": 0.37,
+    "loop_sizes": {
+     "4": 0.133,
+     "3": 0.089,
+     "2": 0.073,
+     "5": 0.026
+    },
+    "major": {
+     "I IV": 0.022,
+     "I V vi IV": 0.011,
+     "V I": 0.01,
+     "I IV V": 0.01,
+     "I V": 0.009,
+     "IV I": 0.009,
+     "I IV I V": 0.008,
+     "IV I V I": 0.008,
+     "I vi IV V": 0.008,
+     "I V IV": 0.007
+    },
+    "minor": {
+     "i VI III VII": 0.021,
+     "i VII": 0.009,
+     "i VII VI": 0.008,
+     "i VI": 0.007,
+     "i VI VII": 0.007,
+     "VI i VII": 0.006,
+     "VI VII i": 0.006,
+     "i III VII VI": 0.005,
+     "i VII VI VII": 0.005,
+     "VI III VII i": 0.004
+    }
+   },
+   "chorus": {
+    "is_loop": 0.36,
+    "loop_sizes": {
+     "4": 0.153,
+     "3": 0.085,
+     "2": 0.048,
+     "5": 0.028
+    },
+    "major": {
+     "I V vi IV": 0.014,
+     "I IV": 0.012,
+     "IV I V I": 0.011,
+     "V I": 0.008,
+     "IV I V": 0.008,
+     "IV I": 0.008,
+     "IV V I": 0.007,
+     "I IV V": 0.007,
+     "I vi IV V": 0.007,
+     "V IV I": 0.006
+    },
+    "minor": {
+     "i VI III VII": 0.025,
+     "VI VII i": 0.009,
+     "VI III VII i": 0.008,
+     "VI i VII": 0.007,
+     "i VII VI": 0.007,
+     "i VI VII": 0.006,
+     "i III VII VI": 0.005,
+     "i VII": 0.005,
+     "i VII VI VII": 0.004,
+     "III VII i VI": 0.004
+    }
+   },
+   "next": {
+    "major": {
+     "I": {
+      "IV": 0.27,
+      "V": 0.26,
+      "vi": 0.13,
+      "ii": 0.09
+     },
+     "V": {
+      "I": 0.36,
+      "IV": 0.24,
+      "vi": 0.14,
+      "ii": 0.07
+     },
+     "IV": {
+      "I": 0.36,
+      "V": 0.28,
+      "vi": 0.09,
+      "ii": 0.08
+     },
+     "vi": {
+      "IV": 0.3,
+      "V": 0.24,
+      "I": 0.17,
+      "ii": 0.1
+     },
+     "ii": {
+      "V": 0.3,
+      "I": 0.23,
+      "IV": 0.2,
+      "vi": 0.08
+     },
+     "iii": {
+      "IV": 0.29,
+      "vi": 0.19,
+      "I": 0.13,
+      "ii": 0.13
+     },
+     "II": {
+      "V": 0.32,
+      "I": 0.18,
+      "IV": 0.16,
+      "VI": 0.06
+     }
+    },
+    "minor": {
+     "i": {
+      "VI": 0.23,
+      "VII": 0.21,
+      "III": 0.15,
+      "iv": 0.12
+     },
+     "VII": {
+      "i": 0.29,
+      "VI": 0.22,
+      "III": 0.18,
+      "iv": 0.09
+     },
+     "VI": {
+      "VII": 0.24,
+      "i": 0.21,
+      "III": 0.2,
+      "iv": 0.1
+     },
+     "III": {
+      "VII": 0.24,
+      "i": 0.19,
+      "VI": 0.18,
+      "iv": 0.1
+     },
+     "iv": {
+      "i": 0.26,
+      "VII": 0.18,
+      "VI": 0.15,
+      "V": 0.13
+     },
+     "V": {
+      "i": 0.43,
+      "VI": 0.16,
+      "iv": 0.07,
+      "III": 0.07
+     },
+     "v": {
+      "i": 0.31,
+      "VI": 0.24,
+      "iv": 0.12,
+      "VII": 0.09
+     }
+    }
+   }
+  },
+  "electronic": {
+   "songs": 2799,
+   "minor": 0.5,
+   "different_chords": 5,
+   "chords_with": {
+    "seventh": 0.06,
+    "added": 0.02,
+    "power": 0.01,
+    "slash": 0.02,
+    "outside": 0.06
+   },
+   "sections": {
+    "songs": 1934,
+    "choruses": 2,
+    "with_bridge": 0.4,
+    "chorus_same_chords_as_verse": 0.47,
+    "chorus_has_new_chord": 0.38,
+    "chorus_starts_like_verse": 0.56,
+    "bridge_has_new_chord": 0.25,
+    "forms": {
+     "intro verse chorus verse chorus outro": 0.057,
+     "verse chorus verse chorus": 0.056,
+     "intro verse chorus verse chorus": 0.054,
+     "intro verse chorus verse chorus bridge chorus": 0.045
+    }
+   },
+   "verse": {
+    "is_loop": 0.49,
+    "loop_sizes": {
+     "4": 0.243,
+     "3": 0.11,
+     "2": 0.059,
+     "5": 0.033
+    },
+    "major": {
+     "I V vi IV": 0.018,
+     "ii IV I V": 0.015,
+     "I vi IV V": 0.013,
+     "vi IV I": 0.013,
+     "V I": 0.011,
+     "I IV": 0.01,
+     "vi IV I V": 0.01,
+     "IV I V": 0.01,
+     "I V": 0.009,
+     "IV I vi V": 0.009
+    },
+    "minor": {
+     "i VI III VII": 0.049,
+     "VI i VII": 0.019,
+     "i III VII VI": 0.015,
+     "i VII": 0.01,
+     "VI iv i VII": 0.01,
+     "iv VI i VII": 0.01,
+     "VI III VII i": 0.009,
+     "iv i VII": 0.009,
+     "i VI": 0.008,
+     "i VII VI": 0.006
+    }
+   },
+   "chorus": {
+    "is_loop": 0.5,
+    "loop_sizes": {
+     "4": 0.283,
+     "3": 0.099,
+     "2": 0.039,
+     "5": 0.029
+    },
+    "major": {
+     "I V vi IV": 0.022,
+     "vi IV I V": 0.017,
+     "I vi IV V": 0.014,
+     "I IV": 0.012,
+     "ii IV I V": 0.011,
+     "IV I V": 0.01,
+     "vi IV I": 0.008,
+     "V IV I": 0.007,
+     "V vi IV I": 0.007,
+     "vi V IV I": 0.007
+    },
+    "minor": {
+     "i VI III VII": 0.064,
+     "i III VII VI": 0.019,
+     "VI III VII i": 0.016,
+     "VI III i VII": 0.015,
+     "VI i VII": 0.011,
+     "i VI VII": 0.01,
+     "VI VII i": 0.009,
+     "iv VI i VII": 0.009,
+     "VI iv i VII": 0.007,
+     "i VI III v": 0.007
+    }
+   },
+   "next": {
+    "major": {
+     "I": {
+      "V": 0.29,
+      "IV": 0.24,
+      "vi": 0.18,
+      "ii": 0.08
+     },
+     "V": {
+      "I": 0.33,
+      "IV": 0.24,
+      "vi": 0.18,
+      "ii": 0.09
+     },
+     "IV": {
+      "I": 0.4,
+      "V": 0.28,
+      "vi": 0.12,
+      "ii": 0.07
+     },
+     "vi": {
+      "IV": 0.31,
+      "V": 0.25,
+      "I": 0.21,
+      "ii": 0.08
+     },
+     "ii": {
+      "I": 0.25,
+      "V": 0.23,
+      "IV": 0.23,
+      "vi": 0.14
+     },
+     "iii": {
+      "IV": 0.33,
+      "I": 0.19,
+      "vi": 0.17,
+      "V": 0.1
+     },
+     "II": {
+      "V": 0.26,
+      "I": 0.23,
+      "IV": 0.16,
+      "vi": 0.07
+     }
+    },
+    "minor": {
+     "i": {
+      "VI": 0.28,
+      "VII": 0.25,
+      "III": 0.16,
+      "iv": 0.11
+     },
+     "VI": {
+      "i": 0.25,
+      "VII": 0.25,
+      "III": 0.23,
+      "iv": 0.11
+     },
+     "VII": {
+      "i": 0.36,
+      "VI": 0.24,
+      "III": 0.12,
+      "iv": 0.11
+     },
+     "III": {
+      "VII": 0.31,
+      "i": 0.22,
+      "VI": 0.19,
+      "iv": 0.09
+     },
+     "iv": {
+      "i": 0.3,
+      "VI": 0.2,
+      "VII": 0.16,
+      "v": 0.11
+     },
+     "v": {
+      "i": 0.33,
+      "VI": 0.31,
+      "VII": 0.1,
+      "iv": 0.1
+     },
+     "V": {
+      "i": 0.48,
+      "VI": 0.14,
+      "iv": 0.07,
+      "III": 0.07
+     }
+    }
+   }
+  },
+  "hiphop": {
+   "songs": 11017,
+   "minor": 0.55,
+   "different_chords": 4,
+   "chords_with": {
+    "seventh": 0.09,
+    "added": 0.01,
+    "power": 0.01,
+    "slash": 0.01,
+    "outside": 0.07
+   },
+   "sections": {
+    "songs": 7874,
+    "choruses": 2,
+    "with_bridge": 0.31,
+    "chorus_same_chords_as_verse": 0.57,
+    "chorus_has_new_chord": 0.28,
+    "chorus_starts_like_verse": 0.64,
+    "bridge_has_new_chord": 0.25,
+    "forms": {
+     "intro verse chorus verse chorus outro": 0.058,
+     "intro verse chorus verse chorus": 0.049,
+     "intro": 0.038,
+     "verse chorus verse chorus": 0.037
+    }
+   },
+   "verse": {
+    "is_loop": 0.55,
+    "loop_sizes": {
+     "4": 0.24,
+     "3": 0.133,
+     "2": 0.104,
+     "5": 0.03
+    },
+    "major": {
+     "I V vi IV": 0.025,
+     "I IV": 0.022,
+     "IV I": 0.015,
+     "I V": 0.015,
+     "I vi IV V": 0.013,
+     "V I": 0.009,
+     "I IV V": 0.008,
+     "I IV vi V": 0.007,
+     "ii IV I V": 0.006,
+     "IV I V": 0.006
+    },
+    "minor": {
+     "i VI III VII": 0.028,
+     "i VII VI": 0.018,
+     "i v": 0.014,
+     "i VI": 0.013,
+     "i VI VII": 0.011,
+     "VI VII i": 0.011,
+     "i VII VI VII": 0.011,
+     "i VII": 0.01,
+     "i iv": 0.009,
+     "VI i VII": 0.009
+    }
+   },
+   "chorus": {
+    "is_loop": 0.57,
+    "loop_sizes": {
+     "4": 0.263,
+     "3": 0.144,
+     "2": 0.085,
+     "5": 0.035
+    },
+    "major": {
+     "I V vi IV": 0.028,
+     "I IV": 0.016,
+     "I vi IV V": 0.013,
+     "IV I": 0.011,
+     "I IV vi V": 0.01,
+     "I V": 0.009,
+     "V I": 0.009,
+     "ii IV I V": 0.009,
+     "I IV V": 0.008,
+     "I V IV": 0.007
+    },
+    "minor": {
+     "i VI III VII": 0.029,
+     "i VII VI": 0.019,
+     "i VII VI VII": 0.014,
+     "i VI VII": 0.014,
+     "i v": 0.013,
+     "VI VII i": 0.011,
+     "i VI": 0.01,
+     "i VII v VI": 0.009,
+     "VI i VII": 0.009,
+     "VI III VII i": 0.008
+    }
+   },
+   "next": {
+    "major": {
+     "I": {
+      "V": 0.26,
+      "IV": 0.24,
+      "vi": 0.15,
+      "ii": 0.09
+     },
+     "V": {
+      "I": 0.35,
+      "IV": 0.22,
+      "vi": 0.17,
+      "ii": 0.08
+     },
+     "IV": {
+      "I": 0.39,
+      "V": 0.25,
+      "vi": 0.11,
+      "ii": 0.08
+     },
+     "vi": {
+      "IV": 0.29,
+      "I": 0.23,
+      "V": 0.21,
+      "ii": 0.09
+     },
+     "ii": {
+      "I": 0.26,
+      "V": 0.24,
+      "IV": 0.21,
+      "vi": 0.11
+     },
+     "iii": {
+      "IV": 0.24,
+      "I": 0.22,
+      "vi": 0.2,
+      "V": 0.11
+     },
+     "II": {
+      "I": 0.25,
+      "V": 0.23,
+      "IV": 0.16,
+      "vi": 0.07
+     }
+    },
+    "minor": {
+     "i": {
+      "VI": 0.24,
+      "VII": 0.21,
+      "III": 0.14,
+      "iv": 0.13
+     },
+     "VI": {
+      "i": 0.26,
+      "VII": 0.21,
+      "III": 0.17,
+      "iv": 0.12
+     },
+     "VII": {
+      "i": 0.34,
+      "VI": 0.24,
+      "III": 0.12,
+      "iv": 0.1
+     },
+     "III": {
+      "VII": 0.23,
+      "i": 0.22,
+      "VI": 0.18,
+      "iv": 0.1
+     },
+     "iv": {
+      "i": 0.32,
+      "VI": 0.16,
+      "VII": 0.14,
+      "v": 0.13
+     },
+     "v": {
+      "i": 0.38,
+      "VI": 0.22,
+      "iv": 0.12,
+      "VII": 0.08
+     },
+     "V": {
+      "i": 0.51,
+      "VI": 0.14,
+      "iv": 0.07,
+      "III": 0.07
+     }
+    }
+   }
+  },
+  "rnb": {
+   "songs": 7316,
+   "minor": 0.41,
+   "different_chords": 5,
+   "chords_with": {
+    "seventh": 0.26,
+    "added": 0.02,
+    "power": 0.0,
+    "slash": 0.03,
+    "outside": 0.12
+   },
+   "sections": {
+    "songs": 5305,
+    "choruses": 2,
+    "with_bridge": 0.43,
+    "chorus_same_chords_as_verse": 0.4,
+    "chorus_has_new_chord": 0.43,
+    "chorus_starts_like_verse": 0.55,
+    "bridge_has_new_chord": 0.42,
+    "forms": {
+     "intro verse chorus verse chorus outro": 0.078,
+     "intro verse chorus verse chorus": 0.06,
+     "intro verse chorus verse chorus bridge chorus": 0.051,
+     "verse chorus verse chorus": 0.047
+    }
+   },
+   "verse": {
+    "is_loop": 0.41,
+    "loop_sizes": {
+     "4": 0.145,
+     "3": 0.101,
+     "2": 0.093,
+     "5": 0.029
+    },
+    "major": {
+     "I IV": 0.022,
+     "I vi IV V": 0.01,
+     "V I": 0.009,
+     "I V": 0.008,
+     "IV I": 0.008,
+     "I vi ii V": 0.008,
+     "I ii": 0.007,
+     "ii I": 0.006,
+     "I V vi IV": 0.005,
+     "I vi IV": 0.005
+    },
+    "minor": {
+     "i iv": 0.012,
+     "VI i VII": 0.01,
+     "i v": 0.009,
+     "VI VII i": 0.008,
+     "i VII": 0.008,
+     "VI iv i": 0.006,
+     "i V": 0.006,
+     "i iv VI V": 0.005,
+     "iv i": 0.005,
+     "VII i": 0.005
+    }
+   },
+   "chorus": {
+    "is_loop": 0.44,
+    "loop_sizes": {
+     "4": 0.167,
+     "3": 0.104,
+     "2": 0.086,
+     "5": 0.039
+    },
+    "major": {
+     "I IV": 0.018,
+     "V I": 0.011,
+     "I V vi IV": 0.01,
+     "IV I": 0.01,
+     "I vi ii V": 0.007,
+     "I ii": 0.007,
+     "I V": 0.006,
+     "IV I V": 0.006,
+     "I vi IV V": 0.006,
+     "V IV I": 0.005
+    },
+    "minor": {
+     "VI i VII": 0.012,
+     "VI VII i": 0.011,
+     "i v": 0.01,
+     "i iv": 0.009,
+     "i VII": 0.008,
+     "VII i": 0.007,
+     "iv i": 0.007,
+     "VI i": 0.006,
+     "iv v i": 0.005,
+     "VI iv i VII": 0.005
+    }
+   },
+   "next": {
+    "major": {
+     "I": {
+      "IV": 0.24,
+      "V": 0.19,
+      "vi": 0.13,
+      "ii": 0.11
+     },
+     "IV": {
+      "I": 0.32,
+      "V": 0.23,
+      "ii": 0.09,
+      "vi": 0.07
+     },
+     "V": {
+      "I": 0.37,
+      "IV": 0.21,
+      "vi": 0.12,
+      "ii": 0.08
+     },
+     "vi": {
+      "IV": 0.22,
+      "V": 0.19,
+      "I": 0.18,
+      "ii": 0.15
+     },
+     "ii": {
+      "V": 0.27,
+      "I": 0.25,
+      "IV": 0.14,
+      "iii": 0.11
+     },
+     "iii": {
+      "IV": 0.22,
+      "ii": 0.19,
+      "vi": 0.16,
+      "I": 0.13
+     },
+     "II": {
+      "V": 0.33,
+      "I": 0.17,
+      "IV": 0.13,
+      "ii": 0.07
+     }
+    },
+    "minor": {
+     "i": {
+      "VII": 0.18,
+      "VI": 0.17,
+      "iv": 0.15,
+      "III": 0.13
+     },
+     "VI": {
+      "i": 0.19,
+      "VII": 0.19,
+      "III": 0.14,
+      "iv": 0.12
+     },
+     "VII": {
+      "i": 0.26,
+      "VI": 0.2,
+      "III": 0.15,
+      "iv": 0.11
+     },
+     "III": {
+      "i": 0.2,
+      "VI": 0.19,
+      "VII": 0.15,
+      "iv": 0.11
+     },
+     "iv": {
+      "i": 0.24,
+      "VII": 0.16,
+      "v": 0.14,
+      "VI": 0.13
+     },
+     "v": {
+      "i": 0.31,
+      "VI": 0.18,
+      "iv": 0.16,
+      "VII": 0.07
+     },
+     "V": {
+      "i": 0.45,
+      "VI": 0.13,
+      "iv": 0.07,
+      "III": 0.07
+     }
+    }
+   }
+  },
+  "pop": {
+   "songs": 84824,
+   "minor": 0.38,
+   "different_chords": 5,
+   "chords_with": {
+    "seventh": 0.09,
+    "added": 0.02,
+    "power": 0.01,
+    "slash": 0.02,
+    "outside": 0.08
+   },
+   "sections": {
+    "songs": 55465,
+    "choruses": 3,
+    "with_bridge": 0.44,
+    "chorus_same_chords_as_verse": 0.35,
+    "chorus_has_new_chord": 0.47,
+    "chorus_starts_like_verse": 0.48,
+    "bridge_has_new_chord": 0.33,
+    "forms": {
+     "intro verse chorus verse chorus bridge chorus": 0.064,
+     "intro verse chorus verse chorus": 0.053,
+     "intro verse chorus verse chorus outro": 0.051,
+     "intro verse chorus verse chorus bridge chorus outro": 0.049
+    }
+   },
+   "verse": {
+    "is_loop": 0.38,
+    "loop_sizes": {
+     "4": 0.154,
+     "3": 0.093,
+     "2": 0.062,
+     "5": 0.026
+    },
+    "major": {
+     "I IV": 0.021,
+     "I V vi IV": 0.014,
+     "V I": 0.009,
+     "I IV V": 0.009,
+     "IV I": 0.009,
+     "I vi IV V": 0.008,
+     "I V": 0.008,
+     "I V IV": 0.008,
+     "V IV I": 0.006,
+     "IV I V": 0.005
+    },
+    "minor": {
+     "i VI III VII": 0.025,
+     "VI i VII": 0.009,
+     "i VII VI": 0.008,
+     "i VI VII": 0.008,
+     "VI VII i": 0.007,
+     "VI III VII i": 0.007,
+     "i VII": 0.006,
+     "i VI": 0.006,
+     "i III VII VI": 0.005,
+     "i VII VI VII": 0.005
+    }
+   },
+   "chorus": {
+    "is_loop": 0.41,
+    "loop_sizes": {
+     "4": 0.193,
+     "3": 0.091,
+     "2": 0.044,
+     "5": 0.031
+    },
+    "major": {
+     "I V vi IV": 0.019,
+     "I IV": 0.012,
+     "V I": 0.009,
+     "I vi IV V": 0.008,
+     "IV I V": 0.008,
+     "I IV vi V": 0.007,
+     "I V IV": 0.007,
+     "I IV V": 0.006,
+     "IV I": 0.006,
+     "IV V I": 0.006
+    },
+    "minor": {
+     "i VI III VII": 0.03,
+     "VI i VII": 0.011,
+     "VI VII i": 0.009,
+     "VI III VII i": 0.009,
+     "i VII VI": 0.006,
+     "i VI VII": 0.006,
+     "i III VII VI": 0.005,
+     "i VII VI VII": 0.005,
+     "i VII III VI": 0.005,
+     "VI III i VII": 0.005
+    }
+   },
+   "next": {
+    "major": {
+     "I": {
+      "V": 0.26,
+      "IV": 0.25,
+      "vi": 0.15,
+      "ii": 0.1
+     },
+     "V": {
+      "I": 0.34,
+      "IV": 0.23,
+      "vi": 0.16,
+      "ii": 0.08
+     },
+     "IV": {
+      "I": 0.35,
+      "V": 0.27,
+      "vi": 0.11,
+      "ii": 0.09
+     },
+     "vi": {
+      "IV": 0.3,
+      "V": 0.24,
+      "I": 0.17,
+      "ii": 0.1
+     },
+     "ii": {
+      "V": 0.3,
+      "I": 0.22,
+      "IV": 0.2,
+      "vi": 0.09
+     },
+     "iii": {
+      "IV": 0.28,
+      "vi": 0.19,
+      "I": 0.13,
+      "ii": 0.13
+     },
+     "II": {
+      "V": 0.31,
+      "I": 0.17,
+      "IV": 0.15,
+      "VI": 0.06
+     }
+    },
+    "minor": {
+     "i": {
+      "VI": 0.24,
+      "VII": 0.22,
+      "III": 0.14,
+      "iv": 0.13
+     },
+     "VII": {
+      "i": 0.29,
+      "VI": 0.23,
+      "III": 0.18,
+      "iv": 0.09
+     },
+     "VI": {
+      "VII": 0.24,
+      "i": 0.21,
+      "III": 0.2,
+      "iv": 0.11
+     },
+     "III": {
+      "VII": 0.24,
+      "VI": 0.2,
+      "i": 0.19,
+      "iv": 0.1
+     },
+     "iv": {
+      "i": 0.25,
+      "VII": 0.2,
+      "VI": 0.15,
+      "V": 0.13
+     },
+     "V": {
+      "i": 0.45,
+      "VI": 0.15,
+      "iv": 0.08,
+      "III": 0.06
+     },
+     "v": {
+      "i": 0.31,
+      "VI": 0.26,
+      "iv": 0.12,
+      "VII": 0.09
+     }
+    }
+   }
+  },
+  "rock": {
+   "songs": 169111,
+   "minor": 0.3,
+   "different_chords": 5,
+   "chords_with": {
+    "seventh": 0.07,
+    "added": 0.02,
+    "power": 0.02,
+    "slash": 0.02,
+    "outside": 0.11
+   },
+   "sections": {
+    "songs": 99185,
+    "choruses": 2,
+    "with_bridge": 0.39,
+    "chorus_same_chords_as_verse": 0.26,
+    "chorus_has_new_chord": 0.57,
+    "chorus_starts_like_verse": 0.39,
+    "bridge_has_new_chord": 0.41,
+    "forms": {
+     "intro verse chorus verse chorus": 0.043,
+     "intro verse chorus verse chorus outro": 0.039,
+     "verse chorus verse chorus": 0.038,
+     "intro verse chorus verse chorus bridge chorus": 0.032
+    }
+   },
+   "verse": {
+    "is_loop": 0.38,
+    "loop_sizes": {
+     "4": 0.12,
+     "3": 0.096,
+     "2": 0.088,
+     "5": 0.027
+    },
+    "major": {
+     "I IV": 0.025,
+     "IV I": 0.011,
+     "V I": 0.01,
+     "I IV V": 0.01,
+     "I V": 0.01,
+     "V IV I": 0.007,
+     "I V IV": 0.007,
+     "I V vi IV": 0.007,
+     "I vi IV V": 0.007,
+     "IV I V": 0.006
+    },
+    "minor": {
+     "i VI III VII": 0.012,
+     "i VII": 0.011,
+     "i VI": 0.009,
+     "i VII VI": 0.007,
+     "i VI VII": 0.007,
+     "VII i": 0.005,
+     "VI VII i": 0.005,
+     "i III": 0.005,
+     "i v": 0.004,
+     "i III VII": 0.004
+    }
+   },
+   "chorus": {
+    "is_loop": 0.35,
+    "loop_sizes": {
+     "4": 0.132,
+     "3": 0.091,
+     "2": 0.057,
+     "5": 0.027
+    },
+    "major": {
+     "I IV": 0.014,
+     "IV I": 0.009,
+     "I V vi IV": 0.009,
+     "IV I V": 0.009,
+     "V IV I": 0.008,
+     "I V IV": 0.007,
+     "I IV V": 0.007,
+     "V I": 0.007,
+     "IV V I": 0.006,
+     "IV I V I": 0.006
+    },
+    "minor": {
+     "i VI III VII": 0.013,
+     "VI VII i": 0.007,
+     "VI III VII i": 0.006,
+     "VI i VII": 0.006,
+     "i VII VI": 0.005,
+     "i VII": 0.005,
+     "i VI VII": 0.005,
+     "III VII i VI": 0.004,
+     "i VI": 0.003
+    }
+   },
+   "next": {
+    "major": {
+     "I": {
+      "IV": 0.25,
+      "V": 0.25,
+      "vi": 0.13,
+      "ii": 0.08
+     },
+     "V": {
+      "I": 0.34,
+      "IV": 0.25,
+      "vi": 0.13,
+      "ii": 0.07
+     },
+     "IV": {
+      "I": 0.36,
+      "V": 0.27,
+      "vi": 0.09,
+      "ii": 0.07
+     },
+     "vi": {
+      "IV": 0.29,
+      "V": 0.24,
+      "I": 0.19,
+      "ii": 0.09
+     },
+     "ii": {
+      "V": 0.27,
+      "I": 0.24,
+      "IV": 0.21,
+      "vi": 0.09
+     },
+     "iii": {
+      "IV": 0.28,
+      "vi": 0.17,
+      "I": 0.15,
+      "ii": 0.13
+     },
+     "II": {
+      "V": 0.26,
+      "I": 0.21,
+      "IV": 0.18,
+      "VI": 0.06
+     }
+    },
+    "minor": {
+     "i": {
+      "VI": 0.23,
+      "VII": 0.21,
+      "III": 0.16,
+      "iv": 0.12
+     },
+     "VII": {
+      "i": 0.28,
+      "VI": 0.22,
+      "III": 0.17,
+      "iv": 0.09
+     },
+     "VI": {
+      "VII": 0.23,
+      "i": 0.21,
+      "III": 0.2,
+      "iv": 0.1
+     },
+     "III": {
+      "VII": 0.23,
+      "i": 0.19,
+      "VI": 0.18,
+      "iv": 0.09
+     },
+     "iv": {
+      "i": 0.27,
+      "VII": 0.17,
+      "VI": 0.16,
+      "III": 0.12
+     },
+     "V": {
+      "i": 0.4,
+      "VI": 0.17,
+      "III": 0.08,
+      "iv": 0.07
+     },
+     "v": {
+      "i": 0.3,
+      "VI": 0.23,
+      "iv": 0.12,
+      "VII": 0.1
+     }
+    }
+   }
+  },
+  "metal": {
+   "songs": 11248,
+   "minor": 0.59,
+   "different_chords": 6,
+   "chords_with": {
+    "seventh": 0.03,
+    "added": 0.02,
+    "power": 0.05,
+    "slash": 0.02,
+    "outside": 0.15
+   },
+   "sections": {
+    "songs": 7702,
+    "choruses": 3,
+    "with_bridge": 0.52,
+    "chorus_same_chords_as_verse": 0.17,
+    "chorus_has_new_chord": 0.66,
+    "chorus_starts_like_verse": 0.38,
+    "bridge_has_new_chord": 0.46,
+    "forms": {
+     "intro verse chorus verse chorus bridge chorus": 0.053,
+     "intro verse chorus verse chorus bridge chorus outro": 0.038,
+     "intro verse chorus verse chorus": 0.034,
+     "verse chorus verse chorus": 0.031
+    }
+   },
+   "verse": {
+    "is_loop": 0.32,
+    "loop_sizes": {
+     "4": 0.088,
+     "3": 0.08,
+     "2": 0.078,
+     "5": 0.03
+    },
+    "major": {
+     "I IV": 0.014,
+     "V IV I": 0.008,
+     "I V vi IV": 0.007,
+     "V I": 0.007,
+     "IV I V": 0.005,
+     "I IV V": 0.004,
+     "IV I": 0.004,
+     "I vi": 0.004,
+     "I V IV": 0.004,
+     "V IV": 0.004
+    },
+    "minor": {
+     "i VI": 0.014,
+     "i VI III VII": 0.011,
+     "i VI VII": 0.01,
+     "i VII": 0.009,
+     "i VII VI": 0.007,
+     "i III VII": 0.007,
+     "i III": 0.005,
+     "VI i": 0.005,
+     "VI VII i": 0.004,
+     "VII i": 0.004
+    }
+   },
+   "chorus": {
+    "is_loop": 0.34,
+    "loop_sizes": {
+     "4": 0.124,
+     "3": 0.085,
+     "2": 0.04,
+     "5": 0.035
+    },
+    "major": {
+     "IV I V": 0.011,
+     "V IV I": 0.01,
+     "I IV": 0.007,
+     "IV I": 0.006,
+     "I V vi IV": 0.005,
+     "I IV V": 0.005,
+     "vi IV I V": 0.004,
+     "I V IV": 0.004,
+     "ii IV I V": 0.004,
+     "I bVII": 0.003
+    },
+    "minor": {
+     "i VI III VII": 0.018,
+     "i VI VII": 0.009,
+     "VI VII i": 0.008,
+     "i VII VI": 0.005,
+     "i VII": 0.005,
+     "i III VII VI": 0.005,
+     "i VI": 0.004,
+     "VI i": 0.004,
+     "i VII VI VII": 0.004,
+     "i III VII": 0.004
+    }
+   },
+   "next": {
+    "major": {
+     "I": {
+      "V": 0.23,
+      "IV": 0.19,
+      "vi": 0.09,
+      "bVII": 0.08
+     },
+     "V": {
+      "I": 0.26,
+      "IV": 0.23,
+      "vi": 0.11,
+      "ii": 0.06
+     },
+     "IV": {
+      "I": 0.32,
+      "V": 0.25,
+      "vi": 0.08,
+      "ii": 0.06
+     },
+     "vi": {
+      "IV": 0.27,
+      "V": 0.24,
+      "I": 0.19,
+      "iii": 0.07
+     },
+     "bVII": {
+      "I": 0.3,
+      "IV": 0.22,
+      "V": 0.13,
+      "bVI": 0.06
+     },
+     "II": {
+      "I": 0.24,
+      "IV": 0.17,
+      "V": 0.16,
+      "VI": 0.08
+     },
+     "ii": {
+      "I": 0.25,
+      "IV": 0.23,
+      "V": 0.18,
+      "vi": 0.1
+     }
+    },
+    "minor": {
+     "i": {
+      "VI": 0.25,
+      "VII": 0.22,
+      "III": 0.17,
+      "iv": 0.08
+     },
+     "VII": {
+      "i": 0.29,
+      "VI": 0.21,
+      "III": 0.11,
+      "iv": 0.08
+     },
+     "VI": {
+      "VII": 0.25,
+      "i": 0.22,
+      "III": 0.16,
+      "iv": 0.11
+     },
+     "III": {
+      "VII": 0.25,
+      "i": 0.18,
+      "VI": 0.15,
+      "iv": 0.09
+     },
+     "iv": {
+      "i": 0.26,
+      "VI": 0.19,
+      "III": 0.13,
+      "VII": 0.12
+     },
+     "V": {
+      "i": 0.33,
+      "VI": 0.19,
+      "III": 0.08,
+      "VII": 0.07
+     },
+     "IV": {
+      "i": 0.23,
+      "VI": 0.15,
+      "V": 0.13,
+      "III": 0.12
+     }
+    }
+   }
+  },
+  "country": {
+   "songs": 53071,
+   "minor": 0.18,
+   "different_chords": 5,
+   "chords_with": {
+    "seventh": 0.09,
+    "added": 0.02,
+    "power": 0.0,
+    "slash": 0.02,
+    "outside": 0.06
+   },
+   "sections": {
+    "songs": 33944,
+    "choruses": 2,
+    "with_bridge": 0.3,
+    "chorus_same_chords_as_verse": 0.39,
+    "chorus_has_new_chord": 0.46,
+    "chorus_starts_like_verse": 0.39,
+    "bridge_has_new_chord": 0.33,
+    "forms": {
+     "verse chorus verse chorus": 0.043,
+     "intro verse chorus verse chorus": 0.042,
+     "verse": 0.042,
+     "intro verse chorus verse chorus outro": 0.036
+    }
+   },
+   "verse": {
+    "is_loop": 0.35,
+    "loop_sizes": {
+     "4": 0.117,
+     "3": 0.089,
+     "2": 0.075,
+     "5": 0.023
+    },
+    "major": {
+     "IV I V I": 0.025,
+     "I IV": 0.023,
+     "I IV I V": 0.021,
+     "V I": 0.015,
+     "I IV V": 0.015,
+     "IV V I": 0.014,
+     "I V": 0.013,
+     "IV I": 0.01,
+     "I V vi IV": 0.007,
+     "V IV I": 0.007
+    },
+    "minor": {
+     "i VI III VII": 0.021,
+     "i VII": 0.012,
+     "i VII VI": 0.011,
+     "VII i": 0.009,
+     "VI i VII": 0.009,
+     "i III VII": 0.008,
+     "i VI VII": 0.008,
+     "VI VII i": 0.007,
+     "i VI III": 0.007,
+     "VI III VII i": 0.007
+    }
+   },
+   "chorus": {
+    "is_loop": 0.27,
+    "loop_sizes": {
+     "4": 0.112,
+     "3": 0.072,
+     "2": 0.042,
+     "5": 0.019
+    },
+    "major": {
+     "IV I V I": 0.03,
+     "IV V I": 0.012,
+     "V I": 0.01,
+     "I IV": 0.01,
+     "I V vi IV": 0.009,
+     "I IV I V": 0.008,
+     "I IV V": 0.008,
+     "V IV I": 0.007,
+     "IV I": 0.007,
+     "IV I V": 0.006
+    },
+    "minor": {
+     "i VI III VII": 0.023,
+     "VI VII i": 0.012,
+     "VI III VII i": 0.01,
+     "VI i VII": 0.009,
+     "i VI VII": 0.008,
+     "VI III i VII": 0.008,
+     "i VII VI": 0.008,
+     "VII i": 0.008,
+     "i VII": 0.007,
+     "VII i VI": 0.006
+    }
+   },
+   "next": {
+    "major": {
+     "I": {
+      "IV": 0.32,
+      "V": 0.3,
+      "vi": 0.12,
+      "ii": 0.07
+     },
+     "IV": {
+      "I": 0.43,
+      "V": 0.3,
+      "vi": 0.08,
+      "ii": 0.07
+     },
+     "V": {
+      "I": 0.43,
+      "IV": 0.27,
+      "vi": 0.13,
+      "ii": 0.06
+     },
+     "vi": {
+      "IV": 0.32,
+      "V": 0.26,
+      "I": 0.18,
+      "ii": 0.08
+     },
+     "ii": {
+      "V": 0.33,
+      "I": 0.25,
+      "IV": 0.23,
+      "vi": 0.06
+     },
+     "II": {
+      "V": 0.47,
+      "I": 0.16,
+      "IV": 0.14,
+      "VI": 0.05
+     },
+     "iii": {
+      "IV": 0.32,
+      "vi": 0.15,
+      "ii": 0.14,
+      "I": 0.14
+     }
+    },
+    "minor": {
+     "i": {
+      "VII": 0.23,
+      "VI": 0.22,
+      "III": 0.16,
+      "iv": 0.12
+     },
+     "VII": {
+      "i": 0.31,
+      "VI": 0.24,
+      "III": 0.2,
+      "iv": 0.08
+     },
+     "VI": {
+      "VII": 0.24,
+      "i": 0.23,
+      "III": 0.23,
+      "V": 0.09
+     },
+     "III": {
+      "VII": 0.28,
+      "i": 0.2,
+      "VI": 0.18,
+      "iv": 0.09
+     },
+     "iv": {
+      "i": 0.3,
+      "VII": 0.18,
+      "VI": 0.16,
+      "V": 0.13
+     },
+     "V": {
+      "i": 0.5,
+      "VI": 0.13,
+      "iv": 0.08,
+      "III": 0.07
+     },
+     "v": {
+      "i": 0.35,
+      "VI": 0.22,
+      "iv": 0.1,
+      "VII": 0.1
+     }
+    }
+   }
+  },
+  "jazz": {
+   "songs": 6948,
+   "minor": 0.29,
+   "different_chords": 6,
+   "chords_with": {
+    "seventh": 0.23,
+    "added": 0.02,
+    "power": 0.01,
+    "slash": 0.03,
+    "outside": 0.14
+   },
+   "sections": {
+    "songs": 4758,
+    "choruses": 2,
+    "with_bridge": 0.31,
+    "chorus_same_chords_as_verse": 0.24,
+    "chorus_has_new_chord": 0.62,
+    "chorus_starts_like_verse": 0.34,
+    "bridge_has_new_chord": 0.51,
+    "forms": {
+     "verse": 0.049,
+     "intro verse": 0.037,
+     "verse chorus verse chorus": 0.034,
+     "intro verse outro": 0.03
+    }
+   },
+   "verse": {
+    "is_loop": 0.25,
+    "loop_sizes": {
+     "2": 0.074,
+     "4": 0.067,
+     "3": 0.061,
+     "5": 0.017
+    },
+    "major": {
+     "I IV": 0.017,
+     "IV I": 0.014,
+     "I V": 0.008,
+     "IV I V": 0.008,
+     "IV I V I": 0.008,
+     "V I": 0.007,
+     "I vi IV V": 0.006,
+     "I IV V": 0.005,
+     "V IV I": 0.004,
+     "IV V I": 0.004
+    },
+    "minor": {
+     "V i": 0.011,
+     "i iv": 0.008,
+     "i VII": 0.008,
+     "i V": 0.007,
+     "iv i": 0.007,
+     "i VII VI V": 0.005,
+     "i v": 0.005,
+     "i VI V": 0.005,
+     "i VI": 0.004,
+     "i iv V": 0.004
+    }
+   },
+   "chorus": {
+    "is_loop": 0.26,
+    "loop_sizes": {
+     "4": 0.072,
+     "3": 0.068,
+     "2": 0.063,
+     "5": 0.021
+    },
+    "major": {
+     "IV I V": 0.013,
+     "I IV": 0.011,
+     "IV I": 0.01,
+     "IV I V I": 0.008,
+     "V IV I": 0.008,
+     "V I": 0.007,
+     "I V": 0.007,
+     "I vi IV V": 0.006,
+     "IV V I": 0.005,
+     "I IV I V": 0.005
+    },
+    "minor": {
+     "V i": 0.011,
+     "i VI III VII": 0.01,
+     "iv i": 0.009,
+     "i V": 0.006,
+     "VI VII i": 0.006,
+     "i IV": 0.005,
+     "i III": 0.005,
+     "i iv VI V": 0.005,
+     "i VI": 0.004,
+     "III IV i": 0.004
+    }
+   },
+   "next": {
+    "major": {
+     "I": {
+      "IV": 0.27,
+      "V": 0.23,
+      "vi": 0.09,
+      "ii": 0.07
+     },
+     "IV": {
+      "I": 0.37,
+      "V": 0.23,
+      "ii": 0.06,
+      "vi": 0.05
+     },
+     "V": {
+      "I": 0.39,
+      "IV": 0.23,
+      "vi": 0.08,
+      "ii": 0.06
+     },
+     "vi": {
+      "IV": 0.21,
+      "V": 0.17,
+      "ii": 0.15,
+      "I": 0.15
+     },
+     "ii": {
+      "V": 0.33,
+      "I": 0.19,
+      "IV": 0.13,
+      "iii": 0.07
+     },
+     "II": {
+      "V": 0.39,
+      "I": 0.15,
+      "IV": 0.11,
+      "ii": 0.09
+     },
+     "iii": {
+      "IV": 0.2,
+      "vi": 0.15,
+      "ii": 0.14,
+      "VI": 0.12
+     }
+    },
+    "minor": {
+     "i": {
+      "VI": 0.16,
+      "iv": 0.15,
+      "VII": 0.14,
+      "III": 0.12
+     },
+     "VI": {
+      "VII": 0.17,
+      "i": 0.17,
+      "V": 0.17,
+      "III": 0.14
+     },
+     "VII": {
+      "i": 0.25,
+      "III": 0.18,
+      "VI": 0.18,
+      "iv": 0.09
+     },
+     "III": {
+      "VI": 0.18,
+      "VII": 0.16,
+      "i": 0.15,
+      "V": 0.09
+     },
+     "iv": {
+      "i": 0.26,
+      "VII": 0.16,
+      "V": 0.15,
+      "VI": 0.11
+     },
+     "V": {
+      "i": 0.42,
+      "VI": 0.13,
+      "iv": 0.09,
+      "I": 0.08
+     },
+     "IV": {
+      "i": 0.23,
+      "VII": 0.15,
+      "VI": 0.13,
+      "V": 0.11
+     }
+    }
+   }
+  },
+  "reggae": {
+   "songs": 3783,
+   "minor": 0.46,
+   "different_chords": 4,
+   "chords_with": {
+    "seventh": 0.06,
+    "added": 0.01,
+    "power": 0.0,
+    "slash": 0.01,
+    "outside": 0.06
+   },
+   "sections": {
+    "songs": 2052,
+    "choruses": 3,
+    "with_bridge": 0.29,
+    "chorus_same_chords_as_verse": 0.57,
+    "chorus_has_new_chord": 0.3,
+    "chorus_starts_like_verse": 0.61,
+    "bridge_has_new_chord": 0.33,
+    "forms": {
+     "intro verse chorus verse chorus": 0.033,
+     "intro chorus verse chorus verse chorus outro": 0.033,
+     "verse chorus verse chorus": 0.032,
+     "intro verse chorus verse chorus outro": 0.029
+    }
+   },
+   "verse": {
+    "is_loop": 0.59,
+    "loop_sizes": {
+     "4": 0.22,
+     "2": 0.161,
+     "3": 0.142,
+     "5": 0.021
+    },
+    "major": {
+     "I IV": 0.03,
+     "I IV V": 0.025,
+     "I V": 0.02,
+     "I ii": 0.017,
+     "V I": 0.016,
+     "V IV I": 0.016,
+     "IV I": 0.014,
+     "IV I V I": 0.014,
+     "I vi IV V": 0.013,
+     "I V vi IV": 0.012
+    },
+    "minor": {
+     "VII i": 0.039,
+     "i VI III VII": 0.033,
+     "i VII": 0.029,
+     "i v": 0.022,
+     "iv i": 0.019,
+     "i VI VII": 0.017,
+     "i iv": 0.016,
+     "i iv v": 0.01,
+     "v i": 0.009,
+     "iv VII i": 0.009
+    }
+   },
+   "chorus": {
+    "is_loop": 0.62,
+    "loop_sizes": {
+     "4": 0.249,
+     "2": 0.151,
+     "3": 0.151,
+     "5": 0.03
+    },
+    "major": {
+     "I IV": 0.033,
+     "I IV V": 0.025,
+     "I ii": 0.018,
+     "IV V I": 0.017,
+     "V I": 0.017,
+     "ii I": 0.016,
+     "I vi": 0.016,
+     "I V vi IV": 0.016,
+     "I vi IV V": 0.014,
+     "IV I V I": 0.014
+    },
+    "minor": {
+     "i VI III VII": 0.041,
+     "VII i": 0.032,
+     "i VII": 0.02,
+     "iv i": 0.019,
+     "i v": 0.018,
+     "VI VII i": 0.015,
+     "i VI VII": 0.013,
+     "iv VII i": 0.013,
+     "iv v i": 0.012,
+     "i iv": 0.012
+    }
+   },
+   "next": {
+    "major": {
+     "I": {
+      "V": 0.27,
+      "IV": 0.26,
+      "vi": 0.14,
+      "ii": 0.11
+     },
+     "V": {
+      "I": 0.4,
+      "IV": 0.25,
+      "vi": 0.13,
+      "ii": 0.08
+     },
+     "IV": {
+      "I": 0.38,
+      "V": 0.32,
+      "vi": 0.07,
+      "ii": 0.06
+     },
+     "vi": {
+      "IV": 0.3,
+      "V": 0.22,
+      "I": 0.18,
+      "ii": 0.14
+     },
+     "ii": {
+      "I": 0.27,
+      "V": 0.27,
+      "IV": 0.18,
+      "iii": 0.11
+     },
+     "iii": {
+      "IV": 0.28,
+      "ii": 0.2,
+      "vi": 0.16,
+      "I": 0.14
+     },
+     "II": {
+      "V": 0.25,
+      "I": 0.22,
+      "IV": 0.17,
+      "iii": 0.07
+     }
+    },
+    "minor": {
+     "i": {
+      "VII": 0.23,
+      "VI": 0.21,
+      "iv": 0.18,
+      "III": 0.12
+     },
+     "VII": {
+      "i": 0.39,
+      "VI": 0.18,
+      "III": 0.14,
+      "iv": 0.11
+     },
+     "VI": {
+      "VII": 0.25,
+      "i": 0.23,
+      "III": 0.19,
+      "V": 0.1
+     },
+     "iv": {
+      "i": 0.34,
+      "VII": 0.16,
+      "v": 0.14,
+      "VI": 0.13
+     },
+     "III": {
+      "VII": 0.26,
+      "i": 0.2,
+      "VI": 0.16,
+      "iv": 0.12
+     },
+     "v": {
+      "i": 0.43,
+      "iv": 0.17,
+      "VI": 0.16,
+      "VII": 0.08
+     },
+     "V": {
+      "i": 0.47,
+      "VI": 0.14,
+      "iv": 0.08,
+      "III": 0.08
+     }
+    }
+   }
+  }
+ }
+}

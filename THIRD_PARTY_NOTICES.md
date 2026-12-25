@@ -24,6 +24,28 @@ that Tonable computed from the recordings; the recordings are not included.
 Jon Gillick, Adam Roberts, Jesse Engel, Douglas Eck and David Bamman, "Learning to
 Groove with Inverse Sequence Transformations", ICML 2019.
 
+## Lakh MIDI Dataset
+
+https://colinraffel.com/projects/lmd/
+
+Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+`src/tonable/songs.json` contains percentiles and shares that Tonable computed from the
+files; the files are not included. Colin Raffel, "Learning-Based Methods for Comparing
+Sequences, with Applications to Audio-to-MIDI Alignment and Matching", PhD thesis, 2016.
+Songs were matched to genres through the Million Song Dataset (Thierry Bertin-Mahieux,
+Daniel P. W. Ellis, Brian Whitman and Paul Lamere, ISMIR 2011) and the MSD Allmusic
+genre assignments of TU Wien (Alexander Schindler, Rudolf Mayer and Andreas Rauber,
+ISMIR 2012); neither is included.
+
+## Chordonomicon: not MIT, non-commercial
+
+https://arxiv.org/abs/2410.22046
+
+Licensed under CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/).
+`src/tonable/noncommercial/chords.json` contains numbers that Tonable computed from the
+dataset and keeps this license. The dataset is not included. See
+`src/tonable/noncommercial/LICENSE.md` for the authors and for use without this file.
+
 ## ableton-live-mcp
 
 https://github.com/wstierhout/ableton-live-mcp

@@ -105,9 +105,9 @@ not from a probe.
 
 | Tool | Purpose |
 |---|---|
-| `music_guide` | Short production guides: `workflow`, `drums`, `harmony`, `melody_bass`, `sound`, `arrangement`, `mix`, `genres`; works without Live |
+| `music_guide` | Short production guides: `workflow`, `drums`, `harmony`, `melody_bass`, `sound`, `arrangement`, `mix`, `genres`, and `songs`: numbers measured in real songs per `genre`; works without Live |
 | `listen` | Record the Main output in real time and measure loudness, true peak, frequency bands, stereo and each 8 bars; `measure` does the same for an audio clip, such as a reference track |
-| `review_music` | Check MIDI in Session or Arrangement: flat velocity, equal bars, close chords in the low register, chord jumps, notes outside a given `key`, shared low end, sections without change |
+| `review_music` | Check MIDI in Session or Arrangement: flat velocity, equal bars, close chords in the low register, chord jumps, notes outside a given `key`, shared low end, sections without change; with `genre`, bass and melody parts that differ from most songs |
 
 `review_music` reads notes and clip positions only. It cannot hear sound, does not
 unroll loops, and its findings are hints, not errors. It stops after 100 clips and says
