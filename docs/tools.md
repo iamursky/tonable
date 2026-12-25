@@ -1,7 +1,7 @@
 # Tonable tools
 
-Tonable exposes 33 MCP tools; release 0.6.1 has 31, without `music_guide` and
-`review_music`. Use `live_status` first, then read the target
+Tonable exposes 34 MCP tools; release 0.6.1 has 31, without `music_guide`,
+`review_music` and `listen`. Use `live_status` first, then read the target
 before editing it. Tool descriptions and input schemas provide the full argument
 lists. Most edits form one Live undo step; `batch` groups several edits into one.
 Undo history is shared with every person and controller working in the Set.
@@ -106,12 +106,21 @@ not from a probe.
 | Tool | Purpose |
 |---|---|
 | `music_guide` | Short production guides: `workflow`, `drums`, `harmony`, `melody_bass`, `arrangement`, `mix`, `genres`; works without Live |
+| `listen` | Record the Main output in real time and measure loudness, true peak, frequency bands, stereo and each 8 bars; `measure` does the same for an audio clip, such as a reference track |
 | `review_music` | Check MIDI in Session or Arrangement: flat velocity, equal bars, close chords in the low register, chord jumps, notes outside a given `key`, shared low end, sections without change |
 
 `review_music` reads notes and clip positions only. It cannot hear sound, does not
 unroll loops, and its findings are hints, not errors. It stops after 100 clips and says
 how many it skipped. The sources of the guides and their licenses are in
-[knowledge](knowledge.md). Both tools were tested with a fake Live API only.
+[knowledge](knowledge.md). 
+
+`listen` is for what Live cannot export: `start` adds an audio track `Tonable listen`
+with input Resampling, records the Main output into its first slot and plays out loud.
+`finish` stops, removes the track and measures the file, which stays in the project's
+recorded samples. The limit is 10 minutes. The Arrangement loop is off during the
+recording. Bar numbers assume one tempo. Loudness follows ITU-R BS.1770-4.
+
+These three tools were tested with a fake Live API only.
 
 ## Interface, grooves and the long tail
 
@@ -211,7 +220,7 @@ Write a volume ramp with `write_envelope`:
 - Arrangement automation cannot be read back. Session envelopes can be copied
   with clips using `arrangement` actions `place_scene` or `copy_clip`. Envelopes
   (`read_envelope`, `write_envelope`) work on Session clips only.
-- Saving Sets, exporting audio and freezing or flattening tracks are not exposed by
+- Saving Sets, exporting audio (`listen` records it instead) and freezing or flattening tracks are not exposed by
   Live's Python API. `read_track` shows whether a track is frozen.
 - Live cannot create or remove grooves or tuning systems, or clear a clip's groove.
   Group tracks cannot be created from a script; an existing group can be folded.

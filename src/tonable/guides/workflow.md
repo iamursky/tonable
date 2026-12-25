@@ -18,8 +18,9 @@ Work in this order. Finish one step before you start the next.
 8. Arrangement. Place scenes with arrangement place_scene, add locators, then remove
    parts where the track feels full for too long.
 9. Balance: volume, pan, sends, sidechain. Read the mix topic.
-10. Check. Run review_music, fix what matters, run it again. Then ask the user to
-    listen. You cannot hear the result: ask about 2-3 exact places, for example "is
+10. Check. Run review_music, fix what matters, run it again. Use listen to measure the
+    sound: Live plays out loud, so tell the user first. Then ask the user to
+    listen. Numbers do not show if it is good: ask about 2-3 exact places, for example "is
     the bass too loud in bars 33-48?"
 
 Rules that prevent weak results:

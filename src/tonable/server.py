@@ -22,7 +22,7 @@ Times are in beats (quarter notes) unless a field says bars.
 Every write is read back: a result line with "error" means Live kept the old value.
 Use the dedicated tools first; live_api reaches the rest of Live's object model.
 Before you write music, read music_guide (workflow, genres, then the part's topic);
-after it, run review_music. You cannot hear the result: ask the user to listen.
+after it, run review_music. listen measures the sound; only the user can judge it.
 Read before you change anything, and quote the address and name to the user.
 If a call fails with code not_running, tell the user to choose Tonable in Live's
 Settings -> Link, Tempo & MIDI -> Control Surface.
@@ -83,6 +83,7 @@ from tonable.tools import (  # noqa: E402, F401
     envelopes,
     grooves,
     knowledge,
+    listen,
     liveapi,
     session,
     specialized,

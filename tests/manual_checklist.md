@@ -12,7 +12,7 @@ else controlling Live: its undo history is shared.
    then run `tonable install --replace`. Restart Live, select Tonable as a Control
    Surface (Input and Output: None), and run `tonable doctor`. For a custom
    library, pass `--user-library PATH` to installation and doctor.
-2. Reconnect Tonable in your MCP client so it discovers the current 33 tools.
+2. Reconnect Tonable in your MCP client so it discovers the current 34 tools.
 3. Call `live_status` and `read_set`; compare the result with Live.
 
 ## Editing checks
@@ -41,6 +41,11 @@ else controlling Live: its undo history is shared.
 - `music_guide`: read `drums`. `review_music` on a scene with a Drum Rack, a bass and a
   chord clip: drums must get no key or chord findings, and the undo history must not
   change. Then `where: arrangement`: compare `sections` with the timeline.
+
+- `listen`: `start` with 8 bars of an Arrangement, then `finish`. The recording must
+  start at the asked bar, the temporary track must be gone, and the loop must be as
+  before. Export the same bars by hand, put the file on an audio track and `measure` it:
+  loudness must match within 0.5 LU. Repeat with `scene`, and with a count-in set.
 
 ## Checks for the 0.6 additions
 

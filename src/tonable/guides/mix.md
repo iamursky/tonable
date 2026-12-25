@@ -1,7 +1,8 @@
 # Sound and mix
 
-You cannot hear or measure audio through Tonable. Set safe starting values, say that they
-are starting values, and ask the user to listen.
+Set safe starting values, then measure with listen: loudness, true peak, frequency bands,
+stereo. Compare the bands with a reference track (listen action=measure on its clip).
+Change one thing, measure again, and ask the user to judge.
 
 Fix the arrangement first: if two parts fight, change the octave, shorten notes, or
 remove one. EQ comes after.
@@ -31,7 +32,7 @@ Drums: Drum Buss or Glue Compressor on the drum group, lightly. A little is enou
 
 Master: do not hide problems with a limiter. Spotify plays at about -14 LUFS and
 advises a true peak below -1 dB (below -2 dB for masters louder than -14). This is
-playback level, not a rule that every master must be -14. Tonable cannot measure LUFS.
+playback level, not a rule that every master must be -14.
 
 Always read_device before set_device_params: use the exact names it returns.
 

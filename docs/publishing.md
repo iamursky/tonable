@@ -18,7 +18,7 @@ reusable workflow for releases.
   production Remote Script resources and both MIT notice files.
 - Full tests from the extracted sdist on Python 3.11, outside the checkout.
 - Clean-environment wheel installation, entry points, temporary-library component
-  installation/replacement/removal, `uvx` launch and discovery of 33 MCP tools.
+  installation/replacement/removal, `uvx` launch and discovery of 34 MCP tools.
 - A `python-distributions` artifact retained for 30 days, uploaded only after all
   checks pass.
 
@@ -63,7 +63,7 @@ is a version tag. Dispatching it on a branch fails before publication.
    `contents: write`.
 7. A final job compares PyPI's hashes with the tested artifacts, then launches
    `tonable==<version>` from the public registry in a clean temporary home and
-   confirms discovery of all 33 tools. No registry-install claim relies only on
+   confirms discovery of all 34 tools. No registry-install claim relies only on
    a successful upload response.
 
 Do not move a published tag or replace release assets. Fix a released package by

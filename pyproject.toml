@@ -16,7 +16,7 @@ classifiers = [
   "Programming Language :: Python :: 3 :: Only",
   "Topic :: Multimedia :: Sound/Audio :: MIDI",
 ]
-dependencies = ["mcp>=1.20,<2"]
+dependencies = ["mcp>=1.20,<2", "numpy>=2,<3"]
 
 [project.urls]
 Source = "https://github.com/iamursky/tonable"
