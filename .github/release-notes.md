@@ -1,32 +1,20 @@
 Tonable connects a local MCP client to Ableton Live 12.4+ through 35 tools.
 
-New in 0.7.0: help with the music itself, not only with Live.
+New in 0.7.1: dark / acid techno and afro house.
 
-- `music_guide`: short guides on drums, harmony, melody and bass, sound, arrangement,
-  mix and genres, and numbers measured in real songs.
-- `review_music`: checks the written MIDI for common weak points.
-- `listen`: records what Live plays and measures loudness, peaks, frequency balance and
-  stereo. With `action=study` it takes a finished track apart and compares yours with it.
-- `edit_notes` with `action=humanize`: gives drums the timing and velocity of real drummers.
-- `taste`: remembers what you like and dislike in music. The notes stay in
-  `~/.tonable/taste.json` on your computer; your MCP client may send them to its model
-  provider.
+- `music_guide` now covers a techno rumble made from the kick, techno bass between the
+  kicks, a 12-step line over 16-step drums, a starting point for an acid sound, the 3-step
+  kick and the afro house bass that answers it.
+- `review_music` accepts `phrygian dominant` as a key, for example `G phrygian dominant`.
 
-Fixed:
+**Not tested in real Live yet:** the new settings in the guides. They are starting points:
+listen and adjust. From 0.7.0, the exclusive solo, `raw` values and `batch` with the music
+tools were also tested only with a fake Live when it came out.
 
-- `batch` now runs `review_music`, `listen`, `music_guide`, `taste` and `humanize`. Edits
-  before and after them are separate undo steps.
-- `update_track` with `solo: true` follows Live's exclusive solo setting; `solo: add` keeps
-  the other solos.
-- `set_device_params`: a number without a unit is read as the value Live shows, so `95` on
-  a percent knob is 95 %. Use `raw 0.95` for a raw value.
-- `review_music` reports fewer false problems.
-
-**Not tested in real Live yet:** the solo, `raw` and `batch` changes above. They were tested
-only with a fake Live. Please check them in a disposable Set first.
-
-**Update both parts.** The Remote Script changed: after you install the new package, run
-`tonable install --replace` and restart Live.
+**Update both parts.** The Remote Script must have the same version as the package: after
+you install the new package, run `tonable install --replace` and restart Live. Coming from
+0.6.1 or older, read the [0.7.0 notes](https://github.com/iamursky/tonable/releases/tag/v0.7.0)
+too.
 
 **License.** The code is under MIT. The folder `src/tonable/noncommercial/` (in the wheel:
 `tonable/noncommercial/`) is not: it holds chord numbers computed from the Chordonomicon
