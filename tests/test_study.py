@@ -182,9 +182,29 @@ def test_study_through_the_tool(house, monkeypatch, tmp_path):
     assert "reference" not in run_tool("listen", action="study", file=house)
 
 
-def test_the_result_is_not_shared_between_calls(house):
-    study.profile(house)["groove"].clear()
-    assert study.profile(house)["groove"]
+def test_a_slow_study_answers_before_the_client_gives_up(house, monkeypatch):
+    from concurrent.futures import Future
+
+    from tonable.tools import listen
+
+    slow = Future()
+    monkeypatch.setattr(study, "begin", lambda path, tempo: slow)
+    monkeypatch.setattr(listen, "WAIT", 0.01)
+    assert run_tool("listen", action="study", file=house)["studying"]
+    slow.set_result({"key": None})
+    assert run_tool("listen", action="study", file=house)["file"] == {"key": None}
+
+
+def test_the_same_file_is_studied_once(house):
+    assert study.begin(house) is study.begin(house)
+    assert study.begin(house) is not study.begin(house, 124.0)
+
+
+def test_a_low_end_that_never_stops_is_marked(folder):
+    bass = tuple((i, 31) for i in range(16))
+    out = study.study(saved(folder / "roll.wav", form=FORM, bpm=138, bass=bass))
+    assert all(row["hits_per_bar"] <= 16 for row in out["density"].values())
+    assert any(line.startswith("low hits") for line in out["unsure"])
 
 
 def test_study_reads_an_audio_clip(studio):  # noqa: F811

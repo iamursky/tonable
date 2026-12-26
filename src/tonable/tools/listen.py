@@ -1,5 +1,6 @@
 """listen: record what Live plays, measure the sound and study finished tracks."""
 
+import concurrent.futures
 import math
 import os
 import re
@@ -80,7 +81,8 @@ async def listen(
     study: takes a finished track apart by ear: tempo, key, sections, and for its main
     part the rhythm of each layer, swing, low end, density, balance and width. With
     reference it lists the largest differences and what to try. It says what it is
-    unsure of. Works without Live for file paths, and takes 5-30 s per track.
+    unsure of. Works without Live for file paths, and takes 5-30 s per track;
+    if it answers "studying", call it again with the same arguments.
 
     Tell the user before start: Live plays, and must not be used until finish.
     """
@@ -253,18 +255,27 @@ async def _study(file, reference, tempo, reference_tempo):
         raise ToolError("bad_params: study needs file: a path or an audio clip")
     from tonable import study
 
-    async def profile(target, bpm, name):
+    asked = {"file": (file, _bpm(tempo, "tempo"))}
+    if reference.strip():
+        asked["reference"] = (reference, _bpm(reference_tempo, "reference_tempo"))
+    jobs, out = {}, {}
+    for name, (target, bpm) in asked.items():
         target = target.strip()
         path = _clip_file(target) if CLIP.fullmatch(target) else target
-        bpm = _bpm(bpm, name)
         try:
-            return await anyio.to_thread.run_sync(study.profile, path, bpm)
+            jobs[name] = (target, study.begin(path, bpm))
         except study.AudioError as err:
             raise ToolError(f"bad_audio: {target}: {err}") from None
-
-    out = {"file": await profile(file, tempo, "tempo")}
-    if reference.strip():
-        out["reference"] = await profile(reference, reference_tempo, "reference_tempo")
+    futures = [job for _, job in jobs.values()]
+    waiting = await anyio.to_thread.run_sync(concurrent.futures.wait, futures, WAIT)
+    if waiting.not_done:
+        return {"studying": True, "next": "call again with the same arguments"}
+    for name, (target, job) in jobs.items():
+        try:
+            out[name] = job.result()
+        except study.AudioError as err:
+            raise ToolError(f"bad_audio: {target}: {err}") from None
+    if "reference" in out:
         out["differences"] = study.compare(out["file"], out["reference"])
     out["note"] = STUDY_NOTE
     return out

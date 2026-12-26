@@ -6,9 +6,8 @@ Results say how sure they are. The groove, density and balance numbers come from
 part of the track, its loudest long section, because that is what people compare.
 """
 
+import concurrent.futures
 import contextlib
-import copy
-import functools
 import math
 import os
 import shutil
@@ -21,6 +20,7 @@ from tonable import audio
 from tonable.audio import AudioError
 
 MAX_SECONDS = 900
+KEPT = 16  # profiles in memory
 DECODE_TIMEOUT = 120
 HOP = 0.005  # seconds between the frames that carry rhythm
 BLOCK = 2000  # frames computed at once
@@ -85,19 +85,23 @@ def _uncompressed(path):
         yield out
 
 
-def profile(path, tempo=None):
-    """What `study` returns, kept in memory: a reference is asked for many times."""
+_workers = concurrent.futures.ThreadPoolExecutor(2, "tonable-study")
+_profiles = {}  # what was asked -> future; a reference is asked for many times
+
+
+def begin(path, tempo=None):
+    """`study` in the background, as a future. The same file is studied once."""
     path = os.path.abspath(os.path.expanduser(path))
     try:
         stat = os.stat(path)
     except (OSError, ValueError) as err:
         raise AudioError(f"cannot read the audio file: {err}") from None
-    return copy.deepcopy(_studied(path, tempo, stat.st_mtime_ns, stat.st_size))
-
-
-@functools.lru_cache(maxsize=16)
-def _studied(path, tempo, _changed, _size):
-    return study(path, tempo)
+    key = (path, tempo, stat.st_mtime_ns, stat.st_size)
+    if key not in _profiles:
+        while len(_profiles) >= KEPT:
+            _profiles.pop(next(iter(_profiles)))
+        _profiles[key] = _workers.submit(study, path, tempo)
+    return _profiles[key]
 
 
 def study(path, tempo=None):
@@ -387,7 +391,7 @@ def _hits(onsets, rate, start, bar, bars):
     reach = round(0.04 * rate)
     peaks = [i for i in inner if part[i] == part[max(0, i - reach) : i + reach].max()]
     limit = max(0.12, 0.3 * np.percentile(part[peaks], 90)) if peaks else 0
-    step, out = bar / SLOTS, []
+    step, out = bar / SLOTS, {}
     for i in peaks:
         if part[i] < limit:
             continue
@@ -397,8 +401,10 @@ def _hits(onsets, rate, start, bar, bars):
         time = (first + exact) / rate - start
         slot = round(time / step)
         if 0 <= slot < bars * SLOTS:
-            out.append((slot // SLOTS, slot % SLOTS, time - slot * step))
-    return out
+            # One hit per sixteenth: a deep note pulses faster than that.
+            if slot not in out or part[i] > out[slot][0]:
+                out[slot] = (part[i], time - slot * step)
+    return [(s // SLOTS, s % SLOTS, late) for s, (_, late) in sorted(out.items())]
 
 
 def _pattern(hits, bars):
@@ -603,6 +609,15 @@ def _profile(quick, slow, whole, tempo):
     if count < 8:
         out["unsure"].append("groove: read from fewer than 8 bars")
     out |= _groove(layers, onsets, rate, begin, bar, count)
+    if out["low_end_16ths_db"][0] <= -8:
+        out["unsure"].append(
+            "beat: the low end is weak on beat 1; the rhythm avoids it, or the grid is "
+            "shifted"
+        )
+    if out["density"][LOW]["filled"] >= 0.95:
+        out["unsure"].append(
+            "low hits: the low end hardly ever stops, so its pulsing can count as hits"
+        )
     frames = [round(t * slow["rate"]) for t in (begin, begin + count * bar)]
     out |= _sound(slow, *frames)
     out["low_notes_by_beat"] = _by_beat(slow, frames, begin, beat)

@@ -124,8 +124,8 @@ These three tools were tested with a fake Live API only.
 
 ### Studying a reference track
 
-`listen` with `study` takes a finished track apart, or compares yours with it. It works on a file path or an audio clip, without Live for paths. WAV and AIFF are
-read directly; MP3, M4A, FLAC and others are decoded by `afconvert`, a part of macOS (or
+`listen` with `study` takes a finished track apart, or compares yours with it. It works
+on a file path or an audio clip, without Live for paths. WAV and AIFF are read directly; MP3, M4A, FLAC and others are decoded by `afconvert`, a part of macOS (or
 `ffmpeg`, if it is installed). The result is an estimate from the mixed sound:
 
 - Reliable for steady 4/4 music with drums: tempo, sections, loudness, balance, width,
