@@ -126,11 +126,15 @@ def _start(from_bar, bars, scene):
     if seconds > MAX_SECONDS:
         raise ToolError(f"too_long: {seconds:.0f} s; the limit is {MAX_SECONDS} s")
 
+    # In real Live 0.7.1 always recorded from bar 1: a clip launched while Live is
+    # stopped seems to ignore the playhead. So for a later bar the Arrangement plays
+    # first, one bar early, and the clip begins to record on the next bar line.
+    lead = 0 if scene.strip() or first == 1 else 1
     if scene.strip():
         call("transport", {"action": "fire_scene", "scene": scene})
     else:
         call("transport", {"action": "back_to_arranger"})
-        call("transport", {"action": "jump", "time_beats": (first - 1) * bar})
+        call("transport", {"action": "jump", "time_beats": (first - 1 - lead) * bar})
     made = call("create_track", {"kind": "audio", "name": TRACK_NAME})["created"]
     _job.update(
         seconds=seconds,
@@ -139,6 +143,7 @@ def _start(from_bar, bars, scene):
         first=first,
         scene=bool(scene.strip()),
         loop=not scene.strip() and live_set["loop"]["on"],
+        quantization=_quantization(live_set) if lead else None,
     )
     try:
         if _job["loop"]:
@@ -156,12 +161,22 @@ def _start(from_bar, bars, scene):
         errors = [r["error"] for r in ready["results"] if "error" in r]
         if errors:
             raise ToolError("not_ready: " + "; ".join(errors))
+        if lead:
+            if _job["quantization"]:
+                done = call("update_set", {"clip_trigger_quantization": "1 Bar"})
+                errors = [r["error"] for r in done.get("results", []) if "error" in r]
+                if errors:
+                    raise ToolError("not_ready: " + "; ".join(errors))
+            pressed = time.monotonic()
+            call("transport", {"action": "continue"})
         call("transport", {"action": "fire_clip", "track": made, "slot": 0})
-        # Before the clip records, Live may count in, and a clip launched next to a
-        # playing scene waits for the next launch point.
+        if lead:
+            _check_place((first - 2) * bar, bar, tempo, time.monotonic() - pressed)
+        # Before the clip records, Live may count in, and a clip launched while Live
+        # plays waits for the next launch point.
         count_in = str((live_set.get("facts") or {}).get("count_in", ""))
         extra = int(count_in[0]) if count_in[:1].isdigit() else 0
-        delay = (extra + bool(scene.strip())) * bar * 60 / tempo
+        delay = (extra + (bool(scene.strip()) or lead)) * bar * 60 / tempo
         _job["begun"] = time.monotonic()
         _job["until"] = _job["begun"] + seconds + delay + MARGIN
     except ToolError:
@@ -173,6 +188,26 @@ def _start(from_bar, bars, scene):
         "seconds": round(seconds),
         "next": "call listen with action finish",
     }
+
+
+def _quantization(live_set):
+    """The launch quantization to put back, or None if it is one bar already."""
+    now = (live_set.get("settings") or {}).get("clip_trigger_quantization")
+    return None if now == "1 Bar" else now
+
+
+def _check_place(start, bar, tempo, elapsed):
+    """The clip was launched in the bar that begins at `start`. If not, the recording
+    would begin somewhere else than the report says, so stop here."""
+    if elapsed * tempo / 60 >= bar:
+        raise ToolError("too_slow: Live answered too late to start on the asked bar")
+    position = (call("read_set").get("facts") or {}).get("position_beats")
+    # Reading a big Set takes a moment too, so allow for more than this one bar.
+    if position is not None and not start <= position < start + 4 * bar:
+        raise ToolError(
+            f"wrong_place: Live plays from beat {position:g} instead of {start:g}; "
+            "nothing was measured, try again"
+        )
 
 
 async def _finish():
@@ -224,6 +259,7 @@ async def _finish():
 def _clean_up():
     """Stop, and remove the temporary track. The audio file stays in the project."""
     scene, loop = _job.get("scene"), _job.get("loop")
+    quantization = _job.get("quantization")
     _job.clear()
     call("transport", {"action": "stop"})
     path = _track()
@@ -233,6 +269,8 @@ def _clean_up():
         call("transport", {"action": "stop_all_clips"})
     if loop:
         call("update_set", {"loop": "true"})
+    if quantization:
+        call("update_set", {"clip_trigger_quantization": quantization})
 
 
 def _track():

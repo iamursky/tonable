@@ -129,7 +129,8 @@ up to 60 notes. It does not change what `review_music` checks.
 with input Resampling, records the Main output into its first slot and plays out loud.
 `finish` stops, removes the track and measures the file, which stays in the project's
 recorded samples. The limit is 10 minutes. The Arrangement loop is off during the
-recording. Bar numbers assume one tempo. Loudness follows ITU-R BS.1770-4.
+recording. With `from_bar` 2 or later, playback starts one bar earlier, and launch
+quantization is 1 Bar until `finish`. Bar numbers assume one tempo. Loudness follows ITU-R BS.1770-4.
 
 `music_guide`, `review_music` and `listen` were tested with a fake Live API only.
 
