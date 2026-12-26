@@ -4,7 +4,7 @@
 
 Tonable connects a local MCP assistant to **Ableton Live 12.4+**. Read a Live Set,
 load devices and presets, write MIDI notes, shape automation and arrange scenes
-through 34 tools. Tonable runs on your Mac: the assistant starts an MCP server over
+through 35 tools. Tonable runs on your Mac: the assistant starts an MCP server over
 stdio, and a Remote Script executes commands inside Live.
 
 Version **0.6.1**. The tools were exercised in Live **12.4.16**, including most of
@@ -36,6 +36,7 @@ disposable Set. Tonable is an independent project, unaffiliated with Ableton AG.
 - Reach any other Live API member with the guarded `live_api` tool.
 - Give the assistant short production guides (drums, harmony, arrangement, mix,
   genres) and check the written MIDI for common weak points.
+- Remember what you like and dislike in music, and follow it in the next track.
 - Record what Live plays and measure loudness, peaks, frequency balance and stereo.
 - Group edits into one undo step with `batch`; inspect `.adg` and `.adv` files
   without opening Live.
@@ -185,8 +186,10 @@ For unattended removal, use `tonable uninstall --user-library PATH --yes`.
 
 The Remote Script binds only to `127.0.0.1` on an OS-assigned port. It generates a
 random access key and writes `~/.tonable/session.json` with owner-only permissions.
-Tonable itself has no hosted service and requires no API key. Your MCP client may
-send tool results, including Set names and preset paths, to its model provider.
+Your taste profile is saved in `~/.tonable/taste.json`, also with owner-only
+permissions; you can edit or delete it. Tonable itself has no hosted service and
+requires no API key. Your MCP client may send tool results, including Set names, preset
+paths and your taste profile, to its model provider.
 Never share the session file or commit local reports without reviewing them.
 
 Edits use Live's shared undo history. `batch` groups changes into one step but is

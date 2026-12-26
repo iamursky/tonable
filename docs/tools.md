@@ -1,7 +1,7 @@
 # Tonable tools
 
-Tonable exposes 34 MCP tools; release 0.6.1 has 31, without `music_guide`,
-`review_music` and `listen`. Use `live_status` first, then read the target
+Tonable exposes 35 MCP tools; release 0.6.1 has 31, without `music_guide`,
+`review_music`, `listen` and `taste`. Use `live_status` first, then read the target
 before editing it. Tool descriptions and input schemas provide the full argument
 lists. Most edits form one Live undo step; `batch` groups several edits into one.
 Undo history is shared with every person and controller working in the Set.
@@ -105,14 +105,21 @@ not from a probe.
 
 | Tool | Purpose |
 |---|---|
-| `music_guide` | Short production guides: `workflow`, `drums`, `harmony`, `melody_bass`, `sound`, `arrangement`, `mix`, `genres`, and `songs`: numbers measured in real songs per `genre`; works without Live |
+| `music_guide` | Short production guides: `workflow`, `drums`, `harmony`, `melody_bass`, `sound`, `arrangement`, `mix`, `genres`, `songs`: numbers measured in real songs per `genre`, and `taste`; works without Live |
+| `taste` | Read, add or remove notes about what the user likes, dislikes and names as a reference track; works without Live |
 | `listen` | Record the Main output in real time and measure loudness, true peak, frequency bands, stereo and each 8 bars; `measure` does the same for an audio clip, such as a reference track |
 | `review_music` | Check MIDI in Session or Arrangement: flat velocity, equal bars, close chords in the low register, chord jumps, notes outside a given `key`, shared low end, sections without change; with `genre`, bass and melody parts that differ from most songs |
 
 `review_music` reads notes and clip positions only. It cannot hear sound, does not
 unroll loops, and its findings are hints, not errors. It stops after 100 clips and says
 how many it skipped. The sources of the guides and their licenses are in
-[knowledge](knowledge.md). 
+[knowledge](knowledge.md).
+
+The taste profile is `~/.tonable/taste.json` on the user's computer. A note keeps the
+user's own words, what they were about, and separately the assistant's guess about the
+cause. `music_guide` puts the whole profile before `workflow` and a one-line reminder
+before the other topics, so the assistant sees it before it writes. The profile holds
+up to 60 notes. It does not change what `review_music` checks.
 
 `listen` is for what Live cannot export: `start` adds an audio track `Tonable listen`
 with input Resampling, records the Main output into its first slot and plays out loud.
@@ -120,7 +127,7 @@ with input Resampling, records the Main output into its first slot and plays out
 recorded samples. The limit is 10 minutes. The Arrangement loop is off during the
 recording. Bar numbers assume one tempo. Loudness follows ITU-R BS.1770-4.
 
-These three tools were tested with a fake Live API only.
+`music_guide`, `review_music` and `listen` were tested with a fake Live API only.
 
 ## Interface, grooves and the long tail
 
