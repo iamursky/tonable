@@ -35,6 +35,7 @@ checked on 25 December 2026.
 | [Native Instruments: drum patterns](https://www.native-instruments.com/blogs/blog/drum-patterns), [trap beat](https://www.native-instruments.com/blogs/blog/how-to-make-a-trap-beat) | Exact drum positions | No license stated |
 | [MusicRadar: UK garage](https://musicradar.com/how-to/uk-garage-tutorial), [drum and bass](https://www.musicradar.com/tuition/tech/how-to-make-a-drum-n-bass-beat-in-ableton-live-211697) | Exact drum positions | No license stated |
 | [Splice: drum patterns](https://splice.com/blog/drum-patterns-different-genres/) | Tempo per genre | No license stated |
+| sekta.live: [dark techno](https://www.instagram.com/reel/DhYKvl5gU8L/), [afro house](https://www.instagram.com/reel/DhZyo4VAFSw/) | Rumble chain, techno and afro bass, 12-step line, 3-step kick; tempo and low end measured from their sound. Read on 26 December 2026 | No license stated |
 | [EDMProd: tension](https://www.edmprod.com/tension/) | Builds and energy map | No license stated |
 | [Cymatics: song structure](https://cymatics.fm/blogs/production/edm-song-structure) | Section lengths | No license stated |
 | iZotope: [kick and bass](https://www.izotope.com/en/learn/how-to-mix-kick-and-bass), [low end](https://izotope.com/en/learn/7-tips-for-mixing-the-low-end.html), [arranging for mixing](https://www.izotope.com/en/learn/arranging-music-for-better-mixdown?page=19) | Frequencies, sidechain, clean parts | No license stated |

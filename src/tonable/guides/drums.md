@@ -10,6 +10,7 @@ Basic patterns (one 4/4 bar):
 |---|---|---|---|
 | Rock | 0, 2 | 1, 3 | every 0.5 |
 | House | 0, 1, 2, 3 | 1, 3 | open at 0.5, 1.5, 2.5, 3.5 |
+| 3-step (afro house) | 0, 2, 3; quiet 2.5 every second bar | none | shaker every 0.25 |
 | Hip-hop | 0, 2.5 | 1, 3 | every 0.5, swung |
 | 2-step garage | 0, 2.5 | 1, 3 | off the beat, swung 16ths |
 | Drum and bass 2-step | 0, 2.5 | 1, 3 | every 0.5 plus light 16ths |
@@ -22,16 +23,15 @@ Make it groove:
   steady and move some kicks off the beat.
 - Swing: X % puts every second 16th at X / 100 * 0.5 beats inside its 8th note. 50 %
   is straight (0.25), 55 % is 0.275, 60 % is 0.30. House often uses 55-60 %.
-- Swing in jazz is about 2:1 and gets more even at fast tempos.
 - Groove pool: Tonable cannot add grooves. If the pool is empty, write swing into the
   note starts.
 - Milliseconds to beats: ms * BPM / 60000.
 
-How drummers play (medians of 396 recordings of 10 drummers):
+How drummers play (medians, 396 recordings, 10 drummers):
 - The loudest hits of a drum are on the beat. As a share of that: hats 0.78 on the
   off-beat 8th and about 0.6 on the 16ths between; snare ghost notes about 0.5, in soul
   0.25; kick 0.7-0.75 on those 16ths.
-- 8ths are straight in rock, funk, soul and pop. In jazz the off-beat 8th sits near 0.63.
+- 8ths are straight, but in jazz the off-beat 8th sits near 0.63.
 - Snare hits on the second and fourth 16th come 5-6 ms late, in soul 18-24 ms.
 - Two drums on one beat are about 10 ms apart from hit to hit.
 - Kick after beat 1: rock at 2, then 2.5; funk at 2.5, then 0.5 and 0.75; soul at 2.5.
@@ -46,11 +46,11 @@ Velocity (starting values chosen for Tonable, not from a source): kick 110-120, 
 Keep it alive:
 - Change something small every 4 bars and something clear every 8.
 - Fills last one bar or less. Played ones: mostly snare and toms, 4-5 hits per beat, and
-  the second half is louder. Often it is enough to remove the last two kicks.
+  the second half is louder. Often removing the last two kicks is enough.
 - When hands play a fill, the hats usually stop.
 - Closed and open hat should not ring together: use a choke group.
 
 Sources: Groove MIDI Dataset (Google LLC, CC BY 4.0), measured by Tonable; Open Music
-Theory, Drumbeats and Swing Rhythms (CC BY-SA 4.0); Witek et al.
+Theory, Drumbeats and Swing Rhythms (CC BY-SA 4.0); sekta.live, afro house; Witek et al.
 2014, PMC3989225 (CC BY); attackmagazine.com Beat Dissected;
 native-instruments.com drum patterns; musicradar.com UK garage and drum and bass.

@@ -144,6 +144,8 @@ def test_key_check_names_outside_notes_and_skips_drums():
     found = said(review.review_clip(notes, False, 4, a_minor))
     assert "1 of 2 notes are outside the key: C#" in found
     assert review.review_clip(notes, True, 4, a_minor) == []
+    # G Ab B C D Eb F, the scale of the techno example in the guides.
+    assert review.parse_key("G phrygian dominant") == {7, 8, 11, 0, 2, 3, 5}
     assert review.parse_key("Cb major") == review.parse_key("B major")
     for bad in ("A", "H minor", "A blues-ish"):
         with pytest.raises(ValueError, match="not understood"):

@@ -28,6 +28,7 @@ Tools for tension:
 - Layer a build in steps, not all at once: small change, then riser, then snare roll.
 - Tension is not energy. A riser adds tension; drums and bass add energy.
 - Hold something back: add one new part 8 bars after the drop starts.
+- Groove tracks: add one new drum every 8 bars and leave the melody alone.
 - Mark borders: crash or reverse cymbal, short fill, or a gap.
 - Add one or two events that happen only once.
 
@@ -40,5 +41,5 @@ then review_music where="arrangement".
 
 Sources: beatkitchen.io, Arrangement and Energy (CC BY-NC-SA 4.0); edmprod.com/tension;
 makingmusic.ableton.com, Dramatic Arc, Unique Events and Arranging as a Subtractive
-Process; Open Music Theory, Verse-Chorus Form (CC BY-SA 4.0). The bar plan is an example
-made for Tonable.
+Process; Open Music Theory, Verse-Chorus Form (CC BY-SA 4.0); sekta.live, afro house.
+The bar plan is an example made for Tonable.
