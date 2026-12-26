@@ -106,7 +106,7 @@ not from a probe.
 | Tool | Purpose |
 |---|---|
 | `music_guide` | Short production guides: `workflow`, `drums`, `harmony`, `melody_bass`, `sound`, `arrangement`, `mix`, `genres`, and `songs`: numbers measured in real songs per `genre`; works without Live |
-| `listen` | Record the Main output in real time and measure loudness, true peak, frequency bands, stereo and each 8 bars; `measure` does the same for an audio clip; `study` takes a finished track apart and compares yours with it |
+| `listen` | Record the Main output in real time and measure loudness, true peak, frequency bands, stereo and each 8 bars; `measure` does the same for an audio clip, such as a reference track |
 | `review_music` | Check MIDI in Session or Arrangement: flat velocity, equal bars, close chords in the low register, chord jumps, notes outside a given `key`, shared low end, sections without change; with `genre`, bass and melody parts that differ from most songs |
 
 `review_music` reads notes and clip positions only. It cannot hear sound, does not
@@ -120,7 +120,11 @@ with input Resampling, records the Main output into its first slot and plays out
 recorded samples. The limit is 10 minutes. The Arrangement loop is off during the
 recording. Bar numbers assume one tempo. Loudness follows ITU-R BS.1770-4.
 
-`study` works on a file path or an audio clip, without Live for paths. WAV and AIFF are
+These three tools were tested with a fake Live API only.
+
+### Studying a reference track
+
+`listen` with `study` takes a finished track apart, or compares yours with it. It works on a file path or an audio clip, without Live for paths. WAV and AIFF are
 read directly; MP3, M4A, FLAC and others are decoded by `afconvert`, a part of macOS (or
 `ffmpeg`, if it is installed). The result is an estimate from the mixed sound:
 
@@ -134,8 +138,6 @@ read directly; MP3, M4A, FLAC and others are decoded by `afconvert`, a part of m
 
 With `reference`, `differences` lists at most 12 rows, the largest first. The limits and
 the advice were chosen for Tonable. Audio is only read; nothing is copied or uploaded.
-
-These three tools were tested with a fake Live API only.
 
 ## Interface, grooves and the long tail
 
