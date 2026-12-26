@@ -25,7 +25,9 @@ PARAM_SCHEMA = {
         "value": {
             "type": "string",
             "description": (
-                'Display text: "400 ms", "-6 dB", "50 %", "On", "Sine"; or a raw number'
+                'As Live shows it: "400 ms", "-6 dB", "50 %", "On", "Sine". A number '
+                'without a unit is read the same way: "95" is 95 % on a % knob. For '
+                'the raw value of read_device write "raw 0.95"'
             ),
         },
     },
@@ -62,7 +64,7 @@ def set_device_params(
     ),
 ) -> dict:
     """Set one or more parameters of a device or rack macro, by name, in the units
-    Live shows ("400 ms", "-6 dB", "50 %", "On") or as raw numbers.
+    Live shows ("400 ms", "-6 dB", "50 %", "On") or as raw values ("raw 0.5").
 
     Each parameter gets its own line: "now" is what Live shows afterwards, a wrong
     name comes back with similar names, and one failure never stops the others. If

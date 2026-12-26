@@ -110,7 +110,11 @@ not from a probe.
 | `review_music` | Check MIDI in Session or Arrangement: flat velocity, equal bars, close chords in the low register, chord jumps, notes outside a given `key`, shared low end, sections without change; with `genre`, bass and melody parts that differ from most songs |
 
 `review_music` reads notes and clip positions only. It cannot hear sound, does not
-unroll loops, and its findings are hints, not errors. It stops after 100 clips and says
+unroll loops, and its findings are hints, not errors. A steady one-note part (kick on
+every beat, clap on 2 and 4, off-beat hat) may repeat; with `genre`, other drums may stay
+the same as long as in half of its songs. A bass may stay off the beat when a kick clip
+plays every beat; a kick in an audio clip is not seen. A clip's groove counts only
+when the Set's groove amount is above 0. It stops after 100 clips and says
 how many it skipped. The sources of the guides and their licenses are in
 [knowledge](knowledge.md). 
 
@@ -142,9 +146,16 @@ are never reachable. The Live-object test (class module `Live`/`Live.*`) is an
 assumption checked only against stand-ins; if it fails in Live, `live_api` refuses
 rather than opens too much. Prefer a dedicated tool when one exists.
 
+`update_track` `solo: true` follows Live's exclusive solo preference: when it is on, the
+other tracks and returns are unsoloed and listed in `unsoloed`. `solo: add` keeps them,
+like Cmd+click. Live's API ignores the preference, so Tonable does this itself.
+
 `batch` returns a result for each action. With `stop_on_error: true`, it stops at
 the first failed action; it does not roll back earlier successful actions. Nested
-batches and script reloads are excluded.
+batches and script reloads are excluded. `review_music`, `music_guide`, `live_status`,
+`inspect_preset_file`, `listen` and `edit_notes` `humanize` run outside Live, so the
+batch is split around them; edits on both sides are separate undo steps, and the answer
+says so. `listen` `start` and `finish` must be the last action.
 
 ## Examples
 
@@ -201,7 +212,9 @@ Write a volume ramp with `write_envelope`:
 
 - Mixer values accept numbers or display text: `-6`, `"-6"` and `"-6 dB"` for
   volume; `"25L"`, `"C"` and `"30R"` for pan. Device parameters accept display
-  values such as `"400 ms"` and `"On"` where Live supports them.
+  values such as `"400 ms"` and `"On"` where Live supports them. Text without a unit
+  is read as shown too: `"95"` on a knob in percent is 95 %. `"raw 0.95"` is the raw
+  value that `read_device` lists.
 - Optional fields accept `null` and `""` as omitted; clearing operations are
   documented explicitly, such as empty `points` clearing an envelope.
 - Invalid notes, parameters or batch actions are reported individually. Other
