@@ -17,8 +17,15 @@ from tonable.tools import changes, empty_to, objects_list
 
 # Commands that may walk the browser get Live's long timeout.
 LONG = {"find_in_library", "load_device", "app"}
-READS = {"live_status", "music_guide", "review_music", "inspect_preset_file"}
-OUTSIDE = READS | {"listen"}  # and edit_notes humanize
+# They add no undo step in Live. taste writes only its own file.
+NO_UNDO = {
+    "live_status",
+    "music_guide",
+    "review_music",
+    "inspect_preset_file",
+    "taste",
+}
+OUTSIDE = NO_UNDO | {"listen"}  # and edit_notes humanize
 
 ACTION_SCHEMA = {
     "type": "object",
@@ -76,7 +83,7 @@ async def batch(
                 done.append(await _here(index, action, index == len(actions) - 1))
                 if stop_on_error and not done[-1]["ok"]:
                     break
-            undo_steps += sum(r["ok"] and r["command"] not in READS for r in done)
+            undo_steps += sum(r["ok"] and r["command"] not in NO_UNDO for r in done)
         else:
             first = part[0][0]
             try:
@@ -136,7 +143,7 @@ async def _here(index, action, last):
         name == "listen"
         and not last
         and isinstance(params, dict)
-        and params.get("action") != "measure"
+        and params.get("action") not in ("measure", "study")
     ):
         error = "listen start and finish must be the last action: Live plays meanwhile"
         return {**line, "ok": False, "code": "bad_params", "error": error}

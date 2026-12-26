@@ -195,6 +195,15 @@ def test_a_slow_study_answers_before_the_client_gives_up(house, monkeypatch):
     assert run_tool("listen", action="study", file=house)["file"] == {"key": None}
 
 
+def test_study_works_anywhere_in_a_batch(house):
+    actions = [
+        {"command": "listen", "params": {"action": "study", "file": house}},
+        {"command": "music_guide", "params": {"topic": "mix"}},
+    ]
+    out = run_tool("batch", actions=actions)
+    assert out["failed"] == 0 and "note" not in out
+
+
 def test_the_same_file_is_studied_once(house):
     assert study.begin(house) is study.begin(house)
     assert study.begin(house) is not study.begin(house, 124.0)
