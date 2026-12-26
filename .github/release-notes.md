@@ -1,14 +1,12 @@
 Tonable connects a local MCP client to Ableton Live 12.4+ through 35 tools.
 
-Fixed in 0.7.2: `listen` records from the bar you ask for.
+Fixed in 0.7.3: `listen` records from the bar you ask for.
 
-- Before, `listen` `start` with `from_bar` recorded from bar 1 in real Live, but the report
-  named the asked bar. If you measured a part of the Arrangement this way with an older
-  version, measure it again.
-- Now playback starts one bar earlier and the recording begins on the asked bar. If Live
-  plays from another place, `listen` stops with an error and gives no numbers.
-
-**Not tested in real Live yet:** this fix. It was tested with a fake Live only.
+- In 0.7.1 and older, `listen` `start` with `from_bar` recorded from bar 1 in real Live, but
+  the report named the asked bar. If you measured a part of the Arrangement this way,
+  measure it again. In 0.7.2 it stopped with the error `wrong_place`.
+- Now playback starts one bar earlier and the recording begins on the asked bar. This was
+  checked in real Live with a recording from bar 9.
 
 **Update both parts.** The Remote Script must have the same version as the package: after
 you install the new package, run `tonable install --replace` and restart Live. Coming from

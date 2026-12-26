@@ -149,7 +149,7 @@ class Recorder:
         song.current_song_time, song.back_to_arranger = 0.0, True
         song.create_audio_track = self.create
         song.delete_track = lambda i: song.tracks.pop(i)
-        song.clip_trigger_quantization, song.continues = 1, True
+        song.clip_trigger_quantization, song.lost = 1, False
         song.start_playing = lambda: self.play("play")
         song.continue_playing = self.go_on
         song.stop_playing = self.stop
@@ -160,8 +160,8 @@ class Recorder:
         self.song.is_playing = True
 
     def go_on(self):
-        if not self.song.continues:
-            self.song.current_song_time = 0.0
+        # As in Live: from where it stopped last, not from a jump made since.
+        self.song.current_song_time = 0.0
         self.play("continue")
 
     def stop(self):
@@ -185,7 +185,7 @@ class Recorder:
         assert track.input_routing_type.display_name == "Resampling"
         # As seen in Live: from stop, a launched clip starts the song from the start;
         # while it plays, the clip waits for the next bar.
-        if not self.song.is_playing:
+        if not self.song.is_playing or self.song.lost:
             self.song.current_song_time = 0.0
         elif self.song.clip_trigger_quantization == 4:
             self.song.current_song_time += 4.0
@@ -218,7 +218,7 @@ def studio(monkeypatch, tmp_path):
 def test_listen_records_measures_and_cleans_up(studio):
     begun = run_tool("listen", action="start", from_bar="3", bars="4")
     assert begun["recording"] and begun["seconds"] == 4
-    assert studio.log == [("continue", 4.0, False), ("record", 8.0, False)]
+    assert studio.log == [("continue", 0.0, False), ("record", 8.0, False)]
     assert studio.song.clip_trigger_quantization == 4
     out = run_tool("listen", action="finish")
     assert out["loudness_lufs"] == pytest.approx(-20, abs=0.2)
@@ -235,7 +235,7 @@ def test_listen_from_the_first_bar_needs_no_bar_before(studio):
 
 
 def test_listen_stops_when_live_plays_from_another_place(studio):
-    studio.song.continues = False
+    studio.song.lost = True
     with pytest.raises(ToolError, match="wrong_place"):
         run_tool("listen", action="start", from_bar="9", bars="4")
     song = studio.song
@@ -244,13 +244,20 @@ def test_listen_stops_when_live_plays_from_another_place(studio):
 
 
 def test_listen_stops_when_live_answers_too_late(studio):
-    go_on = studio.song.continue_playing
+    create = studio.song.create_audio_track
 
-    def slow():
-        studio.clock.now += 2
-        go_on()
+    def slow_to_fire(index):
+        create(index)
+        slot = studio.track.clip_slots[0]
+        fire = slot.fire
 
-    studio.song.continue_playing = slow
+        def slow():
+            studio.clock.now += 2
+            fire()
+
+        slot.fire = slow
+
+    studio.song.create_audio_track = slow_to_fire
     with pytest.raises(ToolError, match="too_slow"):
         run_tool("listen", action="start", from_bar="9", bars="4")
     assert len(studio.song.tracks) == 3 and listen._job == {}

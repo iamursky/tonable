@@ -167,8 +167,14 @@ def _start(from_bar, bars, scene):
                 errors = [r["error"] for r in done.get("results", []) if "error" in r]
                 if errors:
                     raise ToolError("not_ready: " + "; ".join(errors))
-            pressed = time.monotonic()
+            # In real Live, playback does not start at a place set while stopped, so
+            # start it first and jump then.
             call("transport", {"action": "continue"})
+            pressed = time.monotonic()
+            call(
+                "transport",
+                {"action": "jump", "time_beats": (first - 1 - lead) * bar},
+            )
         call("transport", {"action": "fire_clip", "track": made, "slot": 0})
         if lead:
             _check_place((first - 2) * bar, bar, tempo, time.monotonic() - pressed)
