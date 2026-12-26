@@ -21,11 +21,12 @@ Starting settings (change them by ear):
 | Pad | Drift, two saws, the second one octave up, Unison strength 34 %, Drift 51 %. Low-pass 200 Hz opened by Envelope 2 (attack 4 s, 36 %). Attack 1.6 s, long release |
 | Pluck | Any synth: attack 0, decay 150-400 ms, sustain 0, and the same short envelope on the filter |
 | Lead | Drift, Mono or Unison with little strength, short glide, sustain 100 %, filter open |
+| Acid | Drift, Mono, one saw, short glide. Low-pass low, resonance high, short envelope to filter |
 | Bell | Operator, B into A, both sine, B coarse 2. Raise B slowly; decay long on A |
 | Electric piano | Same as the bell, B with a short decay, velocity on B level |
 | Kick | Operator, sine an octave down, sustain 0. Pitch envelope +48 falling in 180 ms, body decay 135 ms |
 
-Values for pluck and lead are chosen for Tonable. The others come from the sources.
+Values for pluck, lead and acid are chosen for Tonable. The others come from the sources.
 
 Rules:
 - One part, one job, one register. If two sounds are both wide and bright, make one

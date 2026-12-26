@@ -15,6 +15,13 @@ Common pop loops:
 - Holding V before the main section builds tension. V to vi, not V to I, delays the
   ending.
 
+Dark color: phrygian dominant (1 b2 3 4 5 b6 b7, in G: G Ab B C D Eb F). The half step
+from 1 to b2 makes the tension, so two notes can carry a techno track. Check it with
+review_music key="G phrygian dominant".
+
+Warm color: stack every second note of the minor scale up to the 9th, in G minor
+G Bb D F A.
+
 Voicing:
 - Wide gaps low, narrow gaps high. Below C2 (MIDI 48) use single notes, octaves or
   fifths. Close thirds down there sound muddy.
@@ -34,5 +41,6 @@ C3 E3 G3, then B2 D3 G3, then C3 E3 A3, then C3 F3 A3. Bass: C2, G1, A1, F1.
 Before you write: name the key and the chords to the user, set root_note and scale with
 update_set, then check with review_music key="A minor".
 
-Sources: Open Music Theory, Four-Chord Schemas, Verse-Chorus Form and Jazz Voicings (CC BY-SA
-4.0); learningmusic.ableton.com, Voicings; edmprod.com/tension.
+Sources: Open Music Theory, Four-Chord Schemas, Verse-Chorus Form and Jazz Voicings
+(CC BY-SA 4.0); learningmusic.ableton.com, Voicings; edmprod.com/tension;
+sekta.live, dark techno and afro house.

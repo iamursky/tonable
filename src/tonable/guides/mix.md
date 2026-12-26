@@ -18,11 +18,22 @@ Low end:
 - High-pass parts that do not need low end. Start near 100 Hz for pads and listen.
 - Around 250-500 Hz parts build up and sound muddy. Cut there on some parts, not all.
 
+Rumble (techno): the low sound between the kicks is made from the kick itself.
+1. Send the kick to a return track: Reverb, 100 % wet, large size, decay 1.2 s. Turn
+   the input low cut off, or the lows never reach the reverb.
+2. Low-pass at about 110 Hz (Auto Filter), then Saturator, drive 14 dB, output -6 dB.
+3. Last, a Compressor with sidechain from the kick, so that the rumble steps back on
+   each beat. Keep the rumble mono.
+In one dark techno example (rumble and bass together) the low end fell only 3-6 dB
+between kicks. Check yours with listen action=study, low_end_16ths_db. If
+a bass plays there too, make one of them quiet.
+
 Space:
 - Keep kick, bass and lead near the center. Put hats, percussion and extra layers left
   and right (starting point: 10L-35L and 10R-35R).
 - Use return tracks: one short and one long reverb, or a reverb and a delay. Keep reverb
-  off kick and bass.
+  off kick and bass (the rumble return is the exception).
+- A very big reverb can stay clear when the kick ducks it by sidechain too.
 - Close parts are louder, brighter and drier. Far parts are quieter, darker, wetter.
 
 Levels (starting values chosen for Tonable, not from a source):
@@ -40,4 +51,5 @@ Always read_device before set_device_params: use the exact names it returns.
 
 Sources: Ableton Live 12 manual, Mixing and Audio Effect Reference; izotope.com, How to
 Mix Kick and Bass, 7 Tips for Mixing the Low End, Arranging Music for Better Mixdowns;
-support.spotify.com, Loudness Normalization.
+support.spotify.com, Loudness Normalization; sekta.live, dark techno (rumble chain; the
+low cut, wet and mono advice is Tonable's).
