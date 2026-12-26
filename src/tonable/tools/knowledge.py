@@ -5,13 +5,13 @@ from typing import Annotated, Literal
 from mcp.server.fastmcp.exceptions import ToolError
 from pydantic import BeforeValidator, Field
 
-from tonable import guides, review, songs
+from tonable import guides, review, songs, taste
 from tonable.server import call, mcp, read_only
 from tonable.tools import empty_to, text
 
 # Each clip is one request to Live, so a huge Set is reviewed in parts.
 MAX_CLIPS = 100
-TOPICS = (*guides.TOPICS, "songs")
+TOPICS = (*guides.TOPICS, "songs", "taste")
 
 NOT_CHECKED = (
     "Only notes and clip positions were checked. Sound, balance, loudness, audio clips "
@@ -31,7 +31,8 @@ def music_guide(
                 "velocity. harmony: chords and voicing. melody_bass. sound: presets "
                 "and synth settings per role. arrangement: sections and energy. "
                 "mix: low end, space, levels. genres: tempo, drums and shape. "
-                "songs: numbers measured in thousands of songs, for `genre`."
+                "songs: numbers measured in thousands of songs, for `genre`. "
+                "taste: what this user likes and dislikes."
             )
         ),
     ] = "workflow",
@@ -44,9 +45,13 @@ def music_guide(
     """Short production guide with numbers you can use in Tonable calls.
 
     Read workflow and genres before you write a track, beat or loop, then the topic
-    for each part just before you write it. Works without Live.
+    for each part just before you write it. workflow starts with the user's taste.
+    Works without Live.
     """
-    return songs.guide(genre) if topic == "songs" else guides.read(topic)
+    if topic == "taste":
+        return taste.with_guide("", full=True).strip()
+    body = songs.guide(genre) if topic == "songs" else guides.read(topic)
+    return taste.with_guide(body, full=topic == "workflow")
 
 
 @mcp.tool(annotations=read_only("Review the music"))

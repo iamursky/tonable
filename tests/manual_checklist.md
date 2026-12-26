@@ -12,7 +12,7 @@ else controlling Live: its undo history is shared.
    then run `tonable install --replace`. Restart Live, select Tonable as a Control
    Surface (Input and Output: None), and run `tonable doctor`. For a custom
    library, pass `--user-library PATH` to installation and doctor.
-2. Reconnect Tonable in your MCP client so it discovers the current 34 tools.
+2. Reconnect Tonable in your MCP client so it discovers the current 35 tools.
 3. Call `live_status` and `read_set`; compare the result with Live.
 
 ## Editing checks
