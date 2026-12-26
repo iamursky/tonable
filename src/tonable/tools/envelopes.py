@@ -14,7 +14,10 @@ POINT_SCHEMA = {
         "time": {"type": "number", "description": "Beats from the clip start"},
         "value": {
             "type": "string",
-            "description": 'Display text ("-6 dB", "400 ms", "25L") or a raw number',
+            "description": (
+                'As Live shows it ("-6 dB", "400 ms", "25L"), or the raw value of a '
+                'device parameter as "raw 0.5"'
+            ),
         },
         "jump": {
             "type": "boolean",

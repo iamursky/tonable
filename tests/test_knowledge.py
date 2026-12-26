@@ -84,6 +84,43 @@ def test_equal_bars_are_reported_with_their_place():
     assert review.review_clip(clip(three, 12.0), False, 4) == []
 
 
+def test_a_steady_kick_may_repeat():
+    kick = [note(36, i) for i in range(32)]
+    clap = [note(39, 1 + 2 * i) for i in range(16)]
+    hat = [note(42, 0.5 + i) for i in range(32)]
+    for part in (kick, clap, hat):
+        assert review.review_clip(clip(part, 32.0), False, 4) == []
+        assert review.review_clip(clip(part, 32.0), True, 4) == []
+    busy = [note(42, i / 4) for i in range(128)]
+    assert len(review.review_clip(clip(busy, 32.0), True, 4)) == 2
+
+
+def test_equal_drum_bars_are_judged_by_the_genre():
+    def beat(bars):
+        hits = [note(36, i, velocity=110) for i in range(bars * 4)]
+        hits += [note(42, 0.5 + i, velocity=70) for i in range(bars * 4)]
+        return clip(hits, bars * 4.0)
+
+    usual = songs.usual_run("electronic")
+    assert "bars 1-8" in said(review.review_clip(beat(8), True, 4))
+    assert review.review_clip(beat(8), True, 4, None, usual) == []
+    found = said(review.review_clip(beat(16), True, 4, None, usual))
+    assert "half of the electronic songs" in found
+    # Only drums: a chord or bass part keeps the general rule.
+    assert "bars 1-8" in said(review.review_clip(beat(8), False, 4, None, usual))
+
+
+def test_a_kick_that_holds_the_beat_is_found():
+    kick = [note(36, i) for i in range(16) if i != 15]
+    assert review.holds_the_beat(clip(kick), True)
+    assert review.holds_the_beat(clip(kick), False)
+    hats = [note(42, i / 4) for i in range(64)]
+    assert not review.holds_the_beat(clip(hats), True)
+    assert not review.holds_the_beat(clip(hats), False)
+    assert not review.holds_the_beat(clip([note(36, 4 * i) for i in range(4)]), True)
+    assert not review.holds_the_beat(clip([]), False)
+
+
 def test_low_thirds_are_reported_and_low_fifths_are_not():
     assert "below C2" in said(
         review.review_clip(clip([note(40, 0), note(43, 0)]), 0, 4)
@@ -171,7 +208,8 @@ def test_review_reads_a_session(live):  # noqa: F811
     kit = fake_live.DrumRack("Kit", {36: fake_live.pad(36, "Kick")})
     live.tracks[0].devices = [kit]
     beat = [
-        {"pitch": "C1", "start": i, "length": 0.25, "velocity": 100} for i in range(16)
+        {"pitch": "C1", "start": i / 2, "length": 0.25, "velocity": 100}
+        for i in range(32)
     ]
     write("t0", 0, beat, name="Beat")
     write("t0", 1, beat, name="Beat")
@@ -281,6 +319,42 @@ def test_review_compares_named_parts_only_with_a_genre(live):  # noqa: F811
         )
 
     assert compared(genre="rock") and not compared()
+
+
+def test_off_beat_bass_is_fine_over_a_steady_kick(live):  # noqa: F811
+    bass = [
+        {"pitch": "C1", "start": i + 0.5, "length": 0.4, "velocity": 80 + i % 9}
+        for i in range(32)
+    ]
+    write("t1", 0, bass, name="Bass")
+
+    def off_beat():
+        found = run_tool("review_music", genre="electronic")["findings"]
+        return "off the beat" in said(found)
+
+    assert off_beat()
+    kick = [
+        {"pitch": "C3", "start": i, "length": 0.2, "velocity": 110} for i in range(32)
+    ]
+    write("t0", 0, kick, name="Kick")
+    assert not off_beat()
+
+
+def test_a_groove_counts_only_when_the_set_uses_it(live):  # noqa: F811
+    notes = [
+        {"pitch": f"{p}3", "start": i, "length": 1, "velocity": 90}
+        for i, p in enumerate("CDEFGABC")
+    ]
+    write("t0", 0, notes)
+    live.tracks[0].clip_slots[0].clip.groove = SimpleNamespace(name="Swing 16ths 66")
+
+    def flat():
+        return "same velocity" in said(run_tool("review_music")["findings"])
+
+    live.groove_amount = 0.0
+    assert flat()
+    live.groove_amount = 1.0
+    assert not flat()
 
 
 def test_chord_names_of_the_dataset():

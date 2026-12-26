@@ -81,6 +81,18 @@ def test_raw_numbers_and_options():
     assert raw == 36.0 and "range" in note
 
 
+def test_text_is_what_live_shows_unless_it_says_raw():
+    drive = Curve("Drive", 0.0, 100.0, lambda v: f"{v / 2:.0f} %")
+    assert drive.str_for_value(params.value_for(drive, "40")[0]) == "40 %"
+    assert params.value_for(drive, "raw 40") == (40.0, None)
+    raw, note = params.value_for(drive, "Raw 200")
+    assert raw == 100.0 and "clamped" in note
+    odd = Curve("Rate", 0.0, 1.0, lambda v: f"1/{v + 1:.0f} bar")
+    with pytest.raises(CommandError, match='"raw 0" to "raw 1"'):
+        params.value_for(odd, "0.5")
+    assert params.value_for(odd, "raw 0.5") == (0.5, None)
+
+
 def test_numbers_outside_the_raw_range_are_read_as_shown():
     volume = Curve("Volume", 0.0, 1.0, db)
     assert volume.str_for_value(params.value_for(volume, -6)[0]) == "-6.0 dB"
