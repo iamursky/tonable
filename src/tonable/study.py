@@ -272,15 +272,20 @@ def _refine(signal, rate, bpm):
 
 
 def _steadiness(onsets, rate, bpm):
-    """0-1: how well the parts of the track agree on where the sixteenths are."""
+    """0-1: how well the parts of the track agree on one grid."""
     times = np.arange(len(onsets)) / rate
-    turn = (onsets - onsets.mean()) * np.exp(-2j * np.pi * times * bpm / 60)
-    parts = np.array([part.sum() for part in np.array_split(turn, 12)])
-    total = np.abs(parts).sum()
-    agree = abs(parts.sum()) / total if total > 0 else 0.0
-    # A track without beats has parts that agree by chance, but weakly.
-    strong = np.abs(turn.sum()) / max(1e-12, onsets.sum())
-    return float(agree * min(1.0, strong / 0.1))
+    flat, best = onsets - onsets.mean(), 0.0
+    # Beats, eighths and sixteenths: when one part has the kick and another only the
+    # offbeat, they disagree about the beat but still share the finer grid.
+    for n in (1, 2, 4):
+        turn = flat * np.exp(-2j * np.pi * times * bpm / 60 * n)
+        parts = np.array([part.sum() for part in np.array_split(turn, 12)])
+        total = np.abs(parts).sum()
+        agree = abs(parts.sum()) / total if total > 0 else 0.0
+        # A track without beats has parts that agree by chance, but weakly.
+        strong = np.abs(turn.sum()) / max(1e-12, onsets.sum())
+        best = max(best, agree * min(1.0, strong / 0.1))
+    return float(best)
 
 
 def _first_beat(layers, rate, bpm):
@@ -485,6 +490,19 @@ def _low_notes(pitches):
     ]
 
 
+def _by_beat(slow, frames, begin, beat):
+    """The low notes in the first and in the second half of the beats. With a kick on
+    every beat, the first are mostly the kick and the second mostly the bass."""
+    at = np.arange(max(0, frames[0]), min(frames[1], len(slow["pitches"])))
+    place = (at / slow["rate"] - begin) / beat % 1
+    pitches = slow["pitches"][at[0] : at[-1] + 1]
+    at_beat = (place > 0.05) & (place < 0.4)
+    return {
+        "on_beat": _low_notes(pitches[at_beat]),
+        "between": _low_notes(pitches[(place > 0.55) & (place < 0.9)]),
+    }
+
+
 def _close_notes(notes):
     names = [(NAMES.index(n["note"].rstrip("-012")), n["share"]) for n in notes[:2]]
     return len(names) == 2 and (names[0][0] - names[1][0]) % 12 in (1, 11)
@@ -587,6 +605,7 @@ def _profile(quick, slow, whole, tempo):
     out |= _groove(layers, onsets, rate, begin, bar, count)
     frames = [round(t * slow["rate"]) for t in (begin, begin + count * bar)]
     out |= _sound(slow, *frames)
+    out["low_notes_by_beat"] = _by_beat(slow, frames, begin, beat)
     if _close_notes(out["low_notes"]):
         out["unsure"].append(
             "low notes: kick and bass overlap, a note can be a semitone off"
@@ -771,22 +790,14 @@ def compare(yours, reference):
         return _largest(found)
 
     mine, theirs = yours["tempo"]["bpm"], reference["tempo"]["bpm"]
-    add("tempo, BPM", mine, theirs, 2, "raise the tempo", "lower the tempo")
-    add(
-        "swing, percent",
-        yours["swing_percent"],
-        reference["swing_percent"],
-        2.5,
-        "delay the odd sixteenths: a groove from the pool, on hats and percussion",
-        "put the odd sixteenths closer to the grid",
-    )
     for name in LAYERS:
         a, b = yours["density"][name], reference["density"][name]
+        # Per second, so a track counted at half tempo is not twice as dense.
         add(
-            f"hits per bar, {name}",
-            a["hits_per_bar"],
-            b["hits_per_bar"],
-            2.5,
+            f"hits per second, {name}",
+            round(a["hits_per_bar"] * mine / 240, 1),
+            round(b["hits_per_bar"] * theirs / 240, 1),
+            1.3,
             "add hits between the ones you have; see groove for where",
             "remove hits: fewer, stronger ones",
         )
@@ -798,31 +809,41 @@ def compare(yours, reference):
             "longer notes, tails or a quiet layer in the gaps",
             "shorter notes and real gaps between them",
         )
-    add(
-        "share of low hits off the beat",
-        yours["density"][LOW]["off_beat_share"],
-        reference["density"][LOW]["off_beat_share"],
-        0.2,
-        "move bass notes off the beat; see groove, low",
-        "let more bass notes land on the beat; see groove, low",
-    )
-    add(
-        "low end between the beats, dB against its loudest sixteenth",
-        _between(yours),
-        _between(reference),
-        5,
-        "hold the bass longer between kicks or duck it less",
-        "leave more silence between kick and bass, or duck the bass deeper",
-    )
-    add(
-        "mid just after the beat against before the next one, dB",
-        yours["mid_dip_after_beat_db"],
-        reference["mid_dip_after_beat_db"],
-        3,
-        "duck pads, stabs or the music group from the kick (sidechain), or put more "
-        "of it on the offbeat",
-        "duck the mid less, or put more of it on the beat",
-    )
+    # Places in the beat mean the same only when the beat has about the same length.
+    if 0.8 < mine / theirs < 1.25:
+        add(
+            "swing, percent",
+            yours["swing_percent"],
+            reference["swing_percent"],
+            2.5,
+            "delay the odd sixteenths: a groove from the pool, on hats and percussion",
+            "put the odd sixteenths closer to the grid",
+        )
+        add(
+            "share of low hits off the beat",
+            yours["density"][LOW]["off_beat_share"],
+            reference["density"][LOW]["off_beat_share"],
+            0.2,
+            "move bass notes off the beat; see groove, low",
+            "let more bass notes land on the beat; see groove, low",
+        )
+        add(
+            "low end between the beats, dB against its loudest sixteenth",
+            _between(yours),
+            _between(reference),
+            5,
+            "hold the bass longer between kicks or duck it less",
+            "leave more silence between kick and bass, or duck the bass deeper",
+        )
+        add(
+            "mid just after the beat against before the next one, dB",
+            yours["mid_dip_after_beat_db"],
+            reference["mid_dip_after_beat_db"],
+            3,
+            "duck pads, stabs or the music group from the kick (sidechain), or put "
+            "more of it on the offbeat",
+            "duck the mid less, or put more of it on the beat",
+        )
     form, other = yours["form"], reference["form"]
     add(
         "seconds to the first full section",
@@ -848,7 +869,19 @@ def compare(yours, reference):
         "take more out in the break, so the return hits harder",
         "keep a part of the drums or bass in the break",
     )
-    return _largest(found)
+    rows = _largest(found)
+    if abs(mine - theirs) > 2:
+        # Last, whatever its size: the tempo is a choice, not a fault.
+        rows.append(
+            {
+                "what": "tempo, BPM",
+                "reference": theirs,
+                "yours": mine,
+                "try": "keep yours unless the user wants another style; patterns of "
+                "tracks far apart in tempo should not be copied",
+            }
+        )
+    return rows
 
 
 def _between(profile):

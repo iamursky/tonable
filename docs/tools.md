@@ -129,7 +129,8 @@ read directly; MP3, M4A, FLAC and others are decoded by `afconvert`, a part of m
 - Often uncertain: key of a track with few notes, half against double tempo, which beat
   starts the bar, the exact bass note under a kick. Such cases are listed in `unsure`.
 - Not possible: separate instruments. The low layer is kick and bass together, and the
-  mid layer mixes vocals, stabs and percussion.
+  mid layer mixes vocals, stabs and percussion. `low_notes_by_beat` helps with a kick on
+  every beat: notes on the beat are mostly the kick, notes between are mostly the bass.
 
 With `reference`, `differences` lists at most 12 rows, the largest first. The limits and
 the advice were chosen for Tonable. Audio is only read; nothing is copied or uploaded.

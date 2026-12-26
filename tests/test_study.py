@@ -1,5 +1,6 @@
 """listen action=study on made-up tracks, where every answer is known."""
 
+import copy
 import shutil
 import subprocess
 from pathlib import Path
@@ -62,6 +63,10 @@ def test_groove_and_low_end(profile):
     gaps = profile["low_end_16ths_db"]
     assert gaps[2] > gaps[1] + 5
     assert profile["low_notes"][0]["note"] == "A0"
+    # The kick falls to 50 Hz, the bass plays A between the beats.
+    by_beat = profile["low_notes_by_beat"]
+    assert by_beat["on_beat"][0]["note"] in ("G0", "G#0")
+    assert by_beat["between"][0]["note"] == "A0"
 
 
 def test_what_is_not_a_whole_tempo_is_kept(folder):
@@ -86,6 +91,22 @@ def test_broken_beat(folder):
     out = study.study(path, tempo=174)
     assert slots(out["groove"][study.LOW]) == [0, 6, 10]
     assert slots(out["groove"][study.HIGH_MID]) == [0, 4, 10, 12]
+
+
+def test_parts_with_only_the_offbeat_do_not_hide_the_beat(folder):
+    # Long parts without a kick, where only the offbeat plays.
+    form = [(12, "hb"), (8, "kchsb"), (12, "hb"), (4, "kchsb")]
+    out = study.study(saved(folder / "off.wav", form=form, bpm=123))
+    assert out["tempo"] == {"bpm": 123.0, "sure": "high"}
+
+
+def test_a_track_at_half_tempo_is_not_called_denser(profile):
+    slow = copy.deepcopy(profile)
+    slow["tempo"]["bpm"] /= 2
+    for row in slow["density"].values():
+        row["hits_per_bar"] *= 2
+    slow["low_end_16ths_db"] = [0] * 16
+    assert [d["what"] for d in study.compare(profile, slow)] == ["tempo, BPM"]
 
 
 def test_a_sound_without_a_beat_is_said_so(folder):
@@ -121,8 +142,8 @@ def test_compare_finds_what_was_changed(profile, folder):
     thin = study.study(path)
     found = {d["what"]: d for d in study.compare(thin, profile)}
     assert found["tempo, BPM"]["reference"] == 124
-    assert found["tempo, BPM"]["try"] == "lower the tempo"
-    assert found["hits per bar, high 6-20 kHz"]["yours"] < 9
+    assert list(found)[-1] == "tempo, BPM"
+    assert found["hits per second, high 6-20 kHz"]["yours"] < 5
     assert "raise" in found["share of mid 500-2000 Hz, dB"]["try"] or (
         "must play" in found["share of mid 500-2000 Hz, dB"]["try"]
     )

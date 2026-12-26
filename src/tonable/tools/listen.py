@@ -80,7 +80,7 @@ async def listen(
     study: takes a finished track apart by ear: tempo, key, sections, and for its main
     part the rhythm of each layer, swing, low end, density, balance and width. With
     reference it lists the largest differences and what to try. It says what it is
-    unsure of. Works without Live for file paths, and takes about 5 s per track.
+    unsure of. Works without Live for file paths, and takes 5-30 s per track.
 
     Tell the user before start: Live plays, and must not be used until finish.
     """
