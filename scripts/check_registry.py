@@ -16,7 +16,7 @@ from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
 # Tools the published server must list; update when a tool is added or removed.
-EXPECTED_TOOLS = 34
+EXPECTED_TOOLS = 35
 
 
 async def discover(version, root):

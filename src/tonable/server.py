@@ -23,6 +23,7 @@ Every write is read back: a result line with "error" means Live kept the old val
 Use the dedicated tools first; live_api reaches the rest of Live's object model.
 Before you write music, read music_guide (workflow, genres, then the part's topic);
 after it, run review_music. listen measures the sound; only the user can judge it.
+music_guide shows the user's taste: follow it. Save each new opinion with taste.
 Read before you change anything, and quote the address and name to the user.
 If a call fails with code not_running, tell the user to choose Tonable in Live's
 Settings -> Link, Tempo & MIDI -> Control Surface.
@@ -87,5 +88,6 @@ from tonable.tools import (  # noqa: E402, F401
     liveapi,
     session,
     specialized,
+    taste,
     tracks,
 )

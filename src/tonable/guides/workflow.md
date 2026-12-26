@@ -2,9 +2,9 @@
 
 Work in this order. Finish one step before you start the next.
 
-1. Brief. Fix genre, tempo, key, length, mood and one reference track. If the user
-   did not say, choose, and tell the user what you chose. Read the genres topic,
-   then songs with the nearest genre.
+1. Brief. Start from the user's taste, shown before this guide. Fix genre, tempo, key,
+   length, mood and one reference track. If the user did not say, choose, and
+   tell the user what you chose. Read the genres topic, then songs with the nearest genre.
 2. Main section first. Write the fullest 8 bars (drop or chorus) in one scene. Other
    sections come from it by removing and changing parts.
 3. Drums and bass together. They must work alone before you add chords.
@@ -22,7 +22,7 @@ Work in this order. Finish one step before you start the next.
 10. Check. Run review_music, fix what matters, run it again. Use listen to measure the
     sound: Live plays out loud, so tell the user first. Then ask the user to
     listen. Numbers do not show if it is good: ask about 2-3 exact places, for example "is
-    the bass too loud in bars 33-48?"
+    the bass too loud in bars 33-48?" Save the answer with taste, in the user's words.
 
 Rules that prevent weak results:
 - Do not stop at a loop when the user asked for a track.
