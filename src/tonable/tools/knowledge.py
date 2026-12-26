@@ -75,8 +75,8 @@ def review_music(
                 "Compare bass and melody parts with songs of this genre: density, "
                 "rhythm, range, leaps. Parts are found by track or clip name (bass, "
                 "808, sub; lead, melody, vocal, hook). Equal drum bars are judged by "
-                "the genre too: use electronic for house and techno. 4/4 only. Empty: no "
-                "comparison."
+                "the genre too: use electronic for house and techno. 4/4 only. "
+                "Empty: no comparison."
             )
         ),
     ] = "",
