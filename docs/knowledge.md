@@ -39,6 +39,7 @@ checked on 25 December 2026.
 | [Cymatics: song structure](https://cymatics.fm/blogs/production/edm-song-structure) | Section lengths | No license stated |
 | iZotope: [kick and bass](https://www.izotope.com/en/learn/how-to-mix-kick-and-bass), [low end](https://izotope.com/en/learn/7-tips-for-mixing-the-low-end.html), [arranging for mixing](https://www.izotope.com/en/learn/arranging-music-for-better-mixdown?page=19) | Frequencies, sidechain, clean parts | No license stated |
 | [Spotify: loudness](https://support.spotify.com/hk-en/artists/article/loudness-normalization/) | -14 LUFS, true peak | No license stated |
+| [Krumhansl and Kessler's key profiles](https://doi.org/10.1037/0033-295X.89.4.334) | How well each note fits a key; `study.py` uses the 24 numbers to estimate a key | Facts from a paper |
 | [Libretto](https://arxiv.org/abs/2606.22708) | Write, measure, revise works better than one try | Not checked |
 | [LLMs and South Asian music](https://aclanthology.org/2026.findings-emnlp.626.pdf) | Notes in key do not prove style | Not checked |
 

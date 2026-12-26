@@ -1,7 +1,9 @@
 # Sound and mix
 
 Set safe starting values, then measure with listen: loudness, true peak, frequency bands,
-stereo. Compare the bands with a reference track (listen action=measure on its clip).
+stereo. With a reference track, use listen action=study: file is your recording,
+reference is the finished track. It lists the largest differences in rhythm, low end,
+density, balance and width. Fix arrangement differences (hits, filled) before EQ.
 Change one thing, measure again, and ask the user to judge.
 
 Fix the arrangement first: if two parts fight, change the octave, shorten notes, or

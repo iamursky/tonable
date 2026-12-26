@@ -106,7 +106,7 @@ not from a probe.
 | Tool | Purpose |
 |---|---|
 | `music_guide` | Short production guides: `workflow`, `drums`, `harmony`, `melody_bass`, `sound`, `arrangement`, `mix`, `genres`, and `songs`: numbers measured in real songs per `genre`; works without Live |
-| `listen` | Record the Main output in real time and measure loudness, true peak, frequency bands, stereo and each 8 bars; `measure` does the same for an audio clip, such as a reference track |
+| `listen` | Record the Main output in real time and measure loudness, true peak, frequency bands, stereo and each 8 bars; `measure` does the same for an audio clip; `study` takes a finished track apart and compares yours with it |
 | `review_music` | Check MIDI in Session or Arrangement: flat velocity, equal bars, close chords in the low register, chord jumps, notes outside a given `key`, shared low end, sections without change; with `genre`, bass and melody parts that differ from most songs |
 
 `review_music` reads notes and clip positions only. It cannot hear sound, does not
@@ -119,6 +119,20 @@ with input Resampling, records the Main output into its first slot and plays out
 `finish` stops, removes the track and measures the file, which stays in the project's
 recorded samples. The limit is 10 minutes. The Arrangement loop is off during the
 recording. Bar numbers assume one tempo. Loudness follows ITU-R BS.1770-4.
+
+`study` works on a file path or an audio clip, without Live for paths. WAV and AIFF are
+read directly; MP3, M4A, FLAC and others are decoded by `afconvert`, a part of macOS (or
+`ffmpeg`, if it is installed). The result is an estimate from the mixed sound:
+
+- Reliable for steady 4/4 music with drums: tempo, sections, loudness, balance, width,
+  and where hits fall in each frequency layer.
+- Often uncertain: key of a track with few notes, half against double tempo, which beat
+  starts the bar, the exact bass note under a kick. Such cases are listed in `unsure`.
+- Not possible: separate instruments. The low layer is kick and bass together, and the
+  mid layer mixes vocals, stabs and percussion.
+
+With `reference`, `differences` lists at most 12 rows, the largest first. The limits and
+the advice were chosen for Tonable. Audio is only read; nothing is copied or uploaded.
 
 These three tools were tested with a fake Live API only.
 

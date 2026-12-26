@@ -73,7 +73,9 @@ it short production rules through `music_guide`, one topic at a time, so they us
 context. `review.py` checks notes after writing. `songs.py` turns numbers
 measured in real songs into the `songs` topic and into limits for `review_music`. Both live in the MCP server and need no
 change in the Remote Script. `audio.py` measures a file that `listen` recorded from the
-Main output; it needs numpy, loaded on first use. See [knowledge](knowledge.md) for sources and rules.
+Main output; it needs numpy, loaded on first use. `study.py` takes a finished track
+apart (beat grid, sections, rhythm per layer) and compares two of them; plain numpy was
+enough, so there is no librosa or neural model to install. See [knowledge](knowledge.md) for sources and rules.
 
 ## Property tables and clip addresses
 

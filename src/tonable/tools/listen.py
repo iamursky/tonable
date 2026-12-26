@@ -1,7 +1,8 @@
-"""listen: record what Live plays and measure the sound."""
+"""listen: record what Live plays, measure the sound and study finished tracks."""
 
 import math
 import os
+import re
 import time
 from typing import Annotated, Literal
 
@@ -22,6 +23,17 @@ FILE_TRIES = 5
 START_TIME = 3.0
 MARGIN = 0.5  # seconds recorded after the end, cut before measuring
 
+CLIP = re.compile(r"t\d+/[sa]\d+")
+STUDY_NOTE = (
+    "Estimates from the mixed sound, 4/4 and one tempo assumed; read `unsure` first. "
+    "Groove, density, balance and width describe only the part in `studied`. In groove "
+    "each sign is a sixteenth: X in most bars, x in about half, a dot rarely. Several "
+    "instruments share a layer: low is kick and bass together. filled is the share of "
+    "sixteenths where the layer sounds. Fix the first differences first, one by one, "
+    "and study again. Take the feel of a reference, not its melody. Close numbers do "
+    "not make a track good: ask the user to listen."
+)
+
 # The recording that `start` began: what `finish` needs to know about it.
 _job = {}
 
@@ -29,8 +41,13 @@ _job = {}
 @mcp.tool(annotations=changes("Listen"))
 async def listen(
     action: Annotated[
-        Literal["start", "finish", "measure"],
-        Field(description="start, then finish; or measure an audio clip."),
+        Literal["start", "finish", "measure", "study"],
+        Field(
+            description=(
+                "start, then finish; or measure an audio clip; or study a file, alone "
+                "or against a reference track."
+            )
+        ),
     ],
     from_bar: text("For start: first Arrangement bar, from 1. Default 1.") = "",
     bars: text(
@@ -39,6 +56,17 @@ async def listen(
     ) = "",
     scene: text("For start: record this Session scene (number) instead.") = "",
     clip: text("For measure: an audio clip, t0/s2 or t0/a1.") = "",
+    file: text(
+        "For study: an audio file path (WAV, AIFF, MP3, M4A, FLAC), such as the file "
+        "that finish returned, or an audio clip, t0/a1."
+    ) = "",
+    reference: text(
+        "For study: a finished track to compare file with, given the same way."
+    ) = "",
+    tempo: text(
+        "For study: BPM of file, only if the estimate is wrong, e.g. half of it."
+    ) = "",
+    reference_tempo: text("For study: BPM of reference, only if wrong.") = "",
 ) -> dict:
     """Record the Main output and measure it: loudness (LUFS), true peak, frequency
     bands, stereo, and loudness of every 8 bars.
@@ -49,18 +77,22 @@ async def listen(
     playback, removes the temporary track and gives the numbers. measure: the file of
     an audio clip, for example a reference track, to compare the numbers.
 
+    study: takes a finished track apart by ear: tempo, key, sections, and for its main
+    part the rhythm of each layer, swing, low end, density, balance and width. With
+    reference it lists the largest differences and what to try. It says what it is
+    unsure of. Works without Live for file paths, and takes about 5 s per track.
+
     Tell the user before start: Live plays, and must not be used until finish.
     """
     if action == "start":
         return _start(from_bar, bars, scene)
     if action == "finish":
         return await _finish()
+    if action == "study":
+        return await _study(file, reference, tempo, reference_tempo)
     if not clip.strip():
         raise ToolError("bad_params: measure needs clip, e.g. t0/a0")
-    answer = call("read_clip", {"clip": clip})
-    path = (answer.get("audio") or {}).get("file")
-    if not path:
-        raise ToolError(f"bad_target: {clip} is not an audio clip with a file")
+    path = _clip_file(clip)
     live_set = call("read_set")
     return await _report(path, live_set["tempo"], _bar(live_set), 1, None)
 
@@ -207,6 +239,47 @@ def _track():
         if track["name"] == TRACK_NAME:
             return track["path"]
     return None
+
+
+def _clip_file(clip):
+    path = (call("read_clip", {"clip": clip}).get("audio") or {}).get("file")
+    if not path:
+        raise ToolError(f"bad_target: {clip} is not an audio clip with a file")
+    return path
+
+
+async def _study(file, reference, tempo, reference_tempo):
+    if not file.strip():
+        raise ToolError("bad_params: study needs file: a path or an audio clip")
+    from tonable import study
+
+    async def profile(target, bpm, name):
+        target = target.strip()
+        path = _clip_file(target) if CLIP.fullmatch(target) else target
+        bpm = _bpm(bpm, name)
+        try:
+            return await anyio.to_thread.run_sync(study.profile, path, bpm)
+        except study.AudioError as err:
+            raise ToolError(f"bad_audio: {target}: {err}") from None
+
+    out = {"file": await profile(file, tempo, "tempo")}
+    if reference.strip():
+        out["reference"] = await profile(reference, reference_tempo, "reference_tempo")
+        out["differences"] = study.compare(out["file"], out["reference"])
+    out["note"] = STUDY_NOTE
+    return out
+
+
+def _bpm(value, name):
+    if not value.strip():
+        return None
+    try:
+        bpm = float(value)
+    except ValueError:
+        bpm = 0
+    if not 40 <= bpm <= 250:
+        raise ToolError(f"bad_params: {name} must be a number from 40 to 250")
+    return bpm
 
 
 async def _report(path, tempo, bar, first, seconds):
