@@ -149,13 +149,20 @@ class Recorder:
         song.current_song_time, song.back_to_arranger = 0.0, True
         song.create_audio_track = self.create
         song.delete_track = lambda i: song.tracks.pop(i)
+        song.clip_trigger_quantization, song.continues = 1, True
         song.start_playing = lambda: self.play("play")
+        song.continue_playing = self.go_on
         song.stop_playing = self.stop
         song.stop_all_clips = lambda: self.log.append("stop_all_clips")
 
     def play(self, what):
         self.log.append((what, self.song.current_song_time, self.song.loop))
         self.song.is_playing = True
+
+    def go_on(self):
+        if not self.song.continues:
+            self.song.current_song_time = 0.0
+        self.play("continue")
 
     def stop(self):
         self.song.is_playing = False
@@ -176,6 +183,12 @@ class Recorder:
     def record(self, track, slot):
         assert track.arm and track.current_monitoring_state == 2
         assert track.input_routing_type.display_name == "Resampling"
+        # As seen in Live: from stop, a launched clip starts the song from the start;
+        # while it plays, the clip waits for the next bar.
+        if not self.song.is_playing:
+            self.song.current_song_time = 0.0
+        elif self.song.clip_trigger_quantization == 4:
+            self.song.current_song_time += 4.0
         self.play("record")
         slot.clip = fake_live.clip("rec", midi=False)
         slot.clip.is_audio_clip = True
@@ -205,13 +218,42 @@ def studio(monkeypatch, tmp_path):
 def test_listen_records_measures_and_cleans_up(studio):
     begun = run_tool("listen", action="start", from_bar="3", bars="4")
     assert begun["recording"] and begun["seconds"] == 4
-    assert studio.log == [("record", 8.0, False)]
+    assert studio.log == [("continue", 4.0, False), ("record", 8.0, False)]
+    assert studio.song.clip_trigger_quantization == 4
     out = run_tool("listen", action="finish")
     assert out["loudness_lufs"] == pytest.approx(-20, abs=0.2)
     assert out["sections_lufs"][0]["from_bar"] == 3
     assert "warning" not in out
     song = studio.song
     assert len(song.tracks) == 3 and song.loop is True and not song.is_playing
+    assert song.clip_trigger_quantization == 1
+
+
+def test_listen_from_the_first_bar_needs_no_bar_before(studio):
+    run_tool("listen", action="start", bars="4")
+    assert studio.log == [("record", 0.0, False)]
+
+
+def test_listen_stops_when_live_plays_from_another_place(studio):
+    studio.song.continues = False
+    with pytest.raises(ToolError, match="wrong_place"):
+        run_tool("listen", action="start", from_bar="9", bars="4")
+    song = studio.song
+    assert len(song.tracks) == 3 and not song.is_playing and listen._job == {}
+    assert song.loop is True and song.clip_trigger_quantization == 1
+
+
+def test_listen_stops_when_live_answers_too_late(studio):
+    go_on = studio.song.continue_playing
+
+    def slow():
+        studio.clock.now += 2
+        go_on()
+
+    studio.song.continue_playing = slow
+    with pytest.raises(ToolError, match="too_slow"):
+        run_tool("listen", action="start", from_bar="9", bars="4")
+    assert len(studio.song.tracks) == 3 and listen._job == {}
 
 
 def test_listen_takes_the_length_from_the_arrangement(studio):

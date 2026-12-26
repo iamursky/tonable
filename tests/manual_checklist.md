@@ -54,6 +54,8 @@ else controlling Live: its undo history is shared.
   start at the asked bar, the temporary track must be gone, and the loop must be as
   before. Export the same bars by hand, put the file on an audio track and `measure` it:
   loudness must match within 0.5 LU. Repeat with `scene`, and with a count-in set.
+  Then `start` with `from_bar` 9 and launch quantization 4 Bars: the file must begin
+  exactly on bar 9, and launch quantization must be 4 Bars again after `finish`.
 
 ## Checks for the 0.6 additions
 
