@@ -1,7 +1,7 @@
 # Tonable tools
 
-Tonable exposes 35 MCP tools; release 0.6.1 has 31, without `music_guide`,
-`review_music`, `listen` and `taste`. Use `live_status` first, then read the target
+Tonable exposes 35 MCP tools. `music_guide`, `review_music`, `listen` and `taste` are
+new in 0.7.0. Use `live_status` first, then read the target
 before editing it. Tool descriptions and input schemas provide the full argument
 lists. Most edits form one Live undo step; `batch` groups several edits into one.
 Undo history is shared with every person and controller working in the Set.
