@@ -67,7 +67,10 @@ def update_track(
         'Send levels. Example: [{"return": "A", "db": "-12"}]', SEND_SCHEMA
     ) = [],  # noqa: B006 - pydantic copies defaults
     mute: text("true / false. Empty: unchanged.") = "",
-    solo: text("true / false. Empty: unchanged.") = "",
+    solo: text(
+        "true / false. With exclusive solo on in Live, true unsolos the other tracks; "
+        "add keeps them soloed."
+    ) = "",
     arm: text("Record arm: true / false. Empty: unchanged.") = "",
     color_index: text("Live's color number. Empty: unchanged.") = "",
     input: text("Input routing by the name Live shows, e.g. All Ins.") = "",

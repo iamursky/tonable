@@ -23,6 +23,12 @@ else controlling Live: its undo history is shared.
 - `edit_notes` `humanize` with `style: rock` on a Drum Rack clip: hits move a little and
   velocity gets a shape; one undo brings the old notes back.
 - `update_track`: volume `-6` reads as `-6.0 dB`, pan `25L`, send A `-12`.
+- `update_track` `solo`: with exclusive solo on in Live's settings, solo two tracks one
+  after the other. Only the second may stay soloed; `add` keeps both. With the setting
+  off both stay.
+- `set_device_params`: on a knob in percent, `50` shows 50 %; `raw` with the value from
+  `read_device` gives the same knob position back.
+- `batch`: `write_clip`, then `review_music`. Both answer, and one `undo` removes the clip.
 - `find_in_library`: search with and without `limit`, refresh the cache.
 - `load_device`: Reverb by name, a preset by browser path and name, and a pack
   preset by file path. A file outside supported library folders must be refused.

@@ -79,7 +79,9 @@ def review_music(
             description=(
                 "Compare bass and melody parts with songs of this genre: density, "
                 "rhythm, range, leaps. Parts are found by track or clip name (bass, "
-                "808, sub; lead, melody, vocal, hook). 4/4 only. Empty: no comparison."
+                "808, sub; lead, melody, vocal, hook). Equal drum bars are judged by "
+                "the genre too: use electronic for house and techno. 4/4 only. "
+                "Empty: no comparison."
             )
         ),
     ] = "",
@@ -87,7 +89,8 @@ def review_music(
     """Check written MIDI for common weak points: flat velocity, bars that repeat
     without change, close chords in the low register, chords that jump, notes outside
     the key, two parts sharing the low end, and an arrangement that does not change.
-    With genre, also bass and melody parts that differ from most songs.
+    With genre, also bass and melody parts that differ from most songs. A steady kick,
+    clap or off-beat hat may repeat, and a bass may stay off the beat over such a kick.
 
     Use it after writing parts and again after the arrangement. It reads notes only and
     cannot hear sound. Nothing in Live changes.
@@ -122,10 +125,12 @@ def review_music(
             )
         ]
 
-    drums, seen = {}, set()
+    # With the Set's groove amount at 0 a clip's groove does nothing.
+    groove_off = (live_set.get("settings") or {}).get("groove_amount") == 0
+    drums, read = {}, []
     checked = skipped = 0
     for group, addresses in groups:
-        pitched = []
+        clips = []
         for path, address in addresses:
             if tracks[path]["kind"] != "midi":
                 continue
@@ -136,6 +141,21 @@ def review_music(
             checked += 1
             if path not in drums:
                 drums[path] = _has_drum_rack(call("read_track", {"track": path}))
+            if groove_off:
+                (clip.get("settings") or {}).pop("groove", None)
+            clips.append((path, address, clip))
+        read.append((group, clips))
+    beat_held = any(
+        review.holds_the_beat(clip, drums[path])
+        for _, clips in read
+        for path, _, clip in clips
+    )
+
+    usual_run = songs.usual_run(genre) if genre and bar == 4 else None
+    seen = set()
+    for group, clips in read:
+        pitched = []
+        for path, address, clip in clips:
             name = tracks[path]["name"]
             if not drums[path]:
                 pitched.append((name, clip))
@@ -146,13 +166,15 @@ def review_music(
             seen.add(content)
             findings += [
                 {"where": f"{address} {clip['name'] or name}", **f}
-                for f in review.review_clip(clip, drums[path], bar, pitches)
+                for f in review.review_clip(clip, drums[path], bar, pitches, usual_run)
             ]
             part = songs.role(clip["name"] or "") or songs.role(name)
             if genre and part and not drums[path] and bar == 4:
                 findings += [
                     {"where": f"{address} {clip['name'] or name}", **f}
-                    for f in songs.compare(review.heard_notes(clip), part, genre)
+                    for f in songs.compare(
+                        review.heard_notes(clip), part, genre, beat_held
+                    )
                 ]
         if where == "session":
             findings += [{"where": group, **f} for f in review.low_overlap(pitched)]

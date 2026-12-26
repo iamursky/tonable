@@ -197,3 +197,93 @@ def test_batch_accepts_the_new_commands(live):
     )
     assert out["ran"] == 2 and out["failed"] == 1
     assert out["results"][0]["ok"] is True
+
+
+# --- batch with tools that run in the server -----------------------------------------
+
+NOTES = [{"pitch": "C3", "start": i, "length": 1, "velocity": 90} for i in range(4)]
+WRITE = {"command": "write_clip", "params": {"track": "t0", "slot": 0, "notes": NOTES}}
+
+
+def test_every_tool_can_run_inside_batch(live):
+    from tonable.tools import batch
+
+    table = set(dispatch.commands(SimpleNamespace(song=live, live_version="x")))
+    tools = {t.name for t in asyncio.run(server.mcp.list_tools())}
+    assert tools - table == batch.OUTSIDE
+    assert not batch.OUTSIDE & table
+
+
+def test_batch_runs_server_tools_in_order_with_edits(live):
+    review = {"command": "review_music", "params": {}}
+    guide = {"command": "music_guide", "params": {"topic": "drums"}}
+    out = run_tool("batch", actions=[review, WRITE, review, guide])
+    assert out["failed"] == 0 and [r["index"] for r in out["results"]] == [0, 1, 2, 3]
+    checked = [out["results"][i]["result"]["clips_checked"] for i in (0, 2)]
+    assert checked == [0, 1]
+    assert out["results"][3]["result"]["result"].startswith("# Drums")
+    assert live.undo_steps == 1 and "note" not in out
+
+
+def test_batch_says_when_it_is_more_than_one_undo_step(live):
+    other = {"command": "write_clip", "params": {**WRITE["params"], "slot": 1}}
+    out = run_tool(
+        "batch", actions=[WRITE, {"command": "review_music", "params": {}}, other]
+    )
+    assert live.undo_steps == 2 and "2 undo steps" in out["note"]
+
+
+def test_batch_humanizes(live):
+    humanize = {
+        "command": "edit_notes",
+        "params": {"track": "t0", "slot": 0, "action": "humanize"},
+    }
+    out = run_tool("batch", actions=[WRITE, humanize])
+    assert out["failed"] == 0
+    assert out["results"][1]["result"]["notes_matched"] == 4
+
+
+def test_batch_reports_and_stops_at_a_failed_server_tool(live):
+    bad = {"command": "review_music", "params": {"key": "nonsense"}}
+    out = run_tool("batch", actions=[bad, WRITE])
+    assert (out["ran"], out["failed"]) == (2, 1)
+    assert out["results"][0]["error"].startswith("bad_params")
+    out = run_tool("batch", actions=[bad, bad, WRITE], stop_on_error=True)
+    assert out["ran"] == 1
+
+
+def test_batch_lets_listen_start_only_at_the_end(live):
+    listen = {"command": "listen", "params": {"action": "start"}}
+    out = run_tool("batch", actions=[listen, WRITE])
+    assert "last action" in out["results"][0]["error"]
+    assert out["results"][1]["ok"] and len(live.tracks) == 3
+    # Nothing on the timeline: listen itself answers, so it did run.
+    live.tracks[0].arrangement_clips = []
+    out = run_tool("batch", actions=[WRITE, listen])
+    assert out["results"][1]["error"].startswith("empty")
+
+
+def test_batch_keeps_earlier_results_when_live_goes_away(live, monkeypatch):
+    def gone(command, params=None, long=False):
+        raise bridge.BridgeError("connection_lost", "gone")
+
+    monkeypatch.setattr(server.bridge, "request", gone)
+    guide = {"command": "music_guide", "params": {}}
+    out = run_tool("batch", actions=[guide, WRITE])
+    assert out["results"][0]["ok"] and "connection_lost" in out["results"][1]["error"]
+
+
+def test_solo_follows_the_exclusive_solo_preference(live):
+    def solo(track, value):
+        line = run_tool("update_track", track=track, solo=value)["results"][0]
+        return line, [t.solo for t in live.tracks]
+
+    live.exclusive_solo = True
+    solo("t0", "true")
+    line, now = solo("t1", "true")
+    assert now == [False, True, False] and line["unsoloed"] == ["t0"]
+    line, now = solo("t0", "add")
+    assert now == [True, True, False] and line == {"field": "solo", "now": True}
+    assert solo("t0", "false")[1] == [False, True, False]
+    live.exclusive_solo = False
+    assert solo("t2", "true")[1] == [False, True, True]

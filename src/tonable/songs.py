@@ -229,8 +229,17 @@ def role(name):
     return next((part for part, words in ROLES if words.search(name)), None)
 
 
-def compare(notes, part, genre):
-    """Findings where a bass or melody (4/4) is outside 80 % of the songs."""
+def usual_run(genre):
+    """(bars, genre) for review_clip: how long drums usually stay the same."""
+    part, source = _part(genre, "drums")
+    return part["longest_run_of_equal_bars"][2], source
+
+
+def compare(notes, part, genre, beat_held=False):
+    """Findings where a bass or melody (4/4) is outside 80 % of the songs.
+
+    beat_held: a kick plays every beat, so a bass may stay off the beat.
+    """
     voice = {}
     for note in notes:
         step = round(note["start"] * 4)
@@ -262,6 +271,8 @@ def compare(notes, part, genre):
     for key, value in found.items():
         low, _, mid, _, high = songs[key]
         if low <= value <= high:
+            continue
+        if key == "off_beat" and part == "bass" and beat_held and value > high:
             continue
         what, less, more = ADVICE[key]
         show = "{:.0%}" if key in ("off_beat", "leap") else "{:.1f}"

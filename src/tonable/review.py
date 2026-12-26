@@ -12,6 +12,8 @@ EPSILON = 1e-3
 LOW_LIMIT = 48  # C2 with C3 = 60: close intervals below it sound muddy
 MIN_NOTES = 8  # note starts needed before flat velocity is worth a word
 SAME_BARS = 4  # this many equal bars in a row are reported
+KICKS = (35, 36)  # B0 and C1, the kick pads of a Drum Rack
+STEADY_SHARE = 0.75  # of the beats: a kick may drop out for a fill
 LONG_BARS = 16  # longer without any change on the timeline is reported
 
 ROOTS = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
@@ -64,12 +66,44 @@ def heard_notes(clip):
     ]
 
 
-def review_clip(clip, drums, bar, key=None):
-    """Findings for one MIDI clip, as {"what", "try"}."""
+def _steady(notes):
+    """One pitch, evenly spaced by 1 or 2 beats: a four-on-the-floor kick, a clap on 2
+    and 4, an off-beat hat. Such a part is meant to be the same all the time."""
+    if len({note["midi"] for note in notes}) != 1:
+        return False
+    starts = sorted(note["start"] for note in notes)
+    gaps = {round(b - a, 2) for a, b in zip(starts, starts[1:], strict=False)}
+    return gaps in ({1.0}, {2.0})
+
+
+def holds_the_beat(clip, drums):
+    """True for a kick on (nearly) every beat: the kick pads of a Drum Rack, or a
+    clip with one pitch that plays the beats and little else."""
+    notes = heard_notes(clip)
+    if drums:
+        notes = [note for note in notes if note["midi"] in KICKS]
+    elif len({note["midi"] for note in notes}) != 1:
+        return False
+    starts = [note["start"] for note in notes]
+    on = {round(start) for start in starts if abs(start - round(start)) < 0.05}
+    enough = len(on) >= max(4, STEADY_SHARE * clip["length_beats"])
+    return enough and (drums or len(on) >= STEADY_SHARE * len(starts))
+
+
+def review_clip(clip, drums, bar, key=None, usual_run=None):
+    """Findings for one MIDI clip, as {"what", "try"}.
+
+    `usual_run` is (bars, genre): how long drums of that genre stay the same.
+    """
     notes = heard_notes(clip)
     if not notes:
         return [_finding("no notes play in this clip", "write notes or delete it")]
-    out = _velocity(notes, clip) + _repetition(notes, clip["length_beats"], bar)
+    out = []
+    if not _steady(notes):
+        out += _velocity(notes, clip)
+        out += _repetition(
+            notes, clip["length_beats"], bar, usual_run if drums else None
+        )
     if not drums:
         out += _low_intervals(notes) + _chord_jumps(notes)
         if key is not None:
@@ -100,7 +134,7 @@ def _velocity(notes, clip):
     ]
 
 
-def _repetition(notes, length, bar):
+def _repetition(notes, length, bar, usual_run):
     count = math.ceil(length / bar - EPSILON)
     bars = [set() for _ in range(count)]
     for note in notes:
@@ -113,11 +147,18 @@ def _repetition(notes, length, bar):
             if bars[first] and index - first > best:
                 best, best_first = index - first, first
             first = index
-    if best < SAME_BARS:
+    if best < SAME_BARS or (usual_run and best <= usual_run[0]):
         return []
+    usual = (
+        f"; in half of the {usual_run[1]} songs the drums never stay the same for more "
+        f"than {usual_run[0]:g} bars"
+        if usual_run
+        else ""
+    )
     return [
         _finding(
-            f"bars {best_first + 1}-{best_first + best} have exactly the same notes",
+            f"bars {best_first + 1}-{best_first + best} have exactly the same notes"
+            + usual,
             "change one thing in the last bar of each 4 or 8: a fill, a gap, one note",
         )
     ]

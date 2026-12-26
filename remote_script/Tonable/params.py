@@ -51,6 +51,7 @@ UNITS = {
     "": ("", 1.0),
 }
 _NUMBER = re.compile(r"\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+)|-?inf)\s*([a-zA-Z%]*)\s*")
+_RAW = re.compile(r"raw\s+([+-]?(?:\d+(?:\.\d*)?|\.\d+))", re.I)
 _PAN = re.compile(r"\s*(\d+(?:\.\d*)?)\s*([LR])\s*|\s*(C)\s*", re.I)
 
 
@@ -83,6 +84,7 @@ def value_for(param, requested):
 
     Text is matched against what Live shows: an option name for switches
     ("On", "Sine"), or a number with or without its unit ("400 ms", "-6", "25L").
+    "raw 0.5" is the raw value, for clients that send every value as text.
     Nothing is written here; the caller writes and reads the result back.
     """
     if isinstance(requested, bool):
@@ -105,6 +107,11 @@ def value_for(param, requested):
         clamped = min(max(raw, param.min), param.max)
         return clamped, "clamped to the range"
     text = str(requested).strip()
+    exact = _RAW.fullmatch(text)
+    if exact:
+        raw = float(exact.group(1))
+        clamped = min(max(raw, param.min), param.max)
+        return clamped, None if clamped == raw else "clamped to the range"
     if param.is_quantized:
         return _option(param, text), None
     return _search(param, text)
@@ -133,8 +140,8 @@ def _search(param, text):
     if lo_shown is None or hi_shown is None:
         raise CommandError(
             "bad_value",
-            f"{param.name} shows {display(param)!r}; give a raw number from "
-            f"{param.min:g} to {param.max:g}",
+            f"{param.name} shows {display(param)!r}; give a raw value from "
+            f'"raw {param.min:g}" to "raw {param.max:g}"',
         )
     shown_unit = lo_shown[1]
     if unit and shown_unit and unit != shown_unit:

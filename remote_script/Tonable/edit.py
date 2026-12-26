@@ -89,7 +89,10 @@ def update_track(song, p):
         for field in ("name", "color_index", "mute", "solo", "arm"):
             if p.get(field) in (None, ""):
                 continue
-            results.append(_set_field(track, field, p[field]))
+            if field == "solo":
+                results.append(_solo(song, track, p[field]))
+            else:
+                results.append(_set_field(track, field, p[field]))
         mixer = track.mixer_device
         if p.get("volume_db") not in (None, ""):
             results.append(_set_param("volume", mixer.volume, _db(p["volume_db"])))
@@ -258,6 +261,32 @@ def _set_field(track, field, value):
     except Exception as err:
         return {"field": field, "error": _why(err)}
     return {"field": field, "now": getattr(track, field)}
+
+
+def _solo(song, track, value):
+    """Solo like a click in Live. A script's write skips Live's exclusive solo
+    preference (Live Object Model, Track.solo), so the other tracks are unsoloed here.
+    "add" is Cmd+click: the other solos stay."""
+    add = str(value).strip().lower() == "add"
+    on = add or _bool(value)
+    line = _set_field(track, "solo", on)
+    if add or not on or "error" in line or not props.get(song, "exclusive_solo", False):
+        return line
+    paths, failed = [], []
+    for other in (*song.tracks, *song.return_tracks):
+        if other == track or not props.get(other, "solo", False):
+            continue
+        path = objects.track_path(song, other)
+        try:
+            other.solo = False
+            paths.append(path)
+        except Exception as err:
+            failed.append(f"{path}: {_why(err)}")
+    if paths:
+        line["unsoloed"] = paths
+    if failed:
+        line["warning"] = "still soloed: " + "; ".join(failed)
+    return line
 
 
 def _set_param(field, param, text):

@@ -20,6 +20,7 @@ Drum Rack pads t0/d0/pC1 (note names with C3 = MIDI 60).
 Clips: t0/s2 is the Session clip in slot 2 of t0, t0/a1 the second timeline clip.
 Times are in beats (quarter notes) unless a field says bars.
 Every write is read back: a result line with "error" means Live kept the old value.
+listen action=study takes a reference track apart and compares a recording with it.
 Use the dedicated tools first; live_api reaches the rest of Live's object model.
 Before you write music, read music_guide (workflow, genres, then the part's topic);
 after it, run review_music. listen measures the sound; only the user can judge it.

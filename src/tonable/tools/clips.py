@@ -206,8 +206,7 @@ def edit_notes(
 
     humanize gives drum notes on the 16th grid the timing and velocity measured from
     real drummers. Use it once, last, on played styles; techno, house and trap drums
-    usually stay on the grid. It does not work inside batch and drops per-note
-    expression (MPE).
+    usually stay on the grid. It drops per-note expression (MPE).
 
     Choose notes by start time (from_beats/to_beats) and pitches; with neither, all
     notes. Notes that would leave the MIDI range or the clip start are skipped and
