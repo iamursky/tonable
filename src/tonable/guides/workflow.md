@@ -3,8 +3,8 @@
 Work in this order. Finish one step before you start the next.
 
 1. Brief. Start from the user's taste, shown before this guide. Fix genre, tempo, key,
-   length, mood and one reference track. If the user did not say, choose, and tell the user what you chose. Read the genres topic,
-   then songs with the nearest genre.
+   length, mood and one reference track. If the user did not say, choose, and
+   tell the user what you chose. Read the genres topic, then songs with the nearest genre.
 2. Main section first. Write the fullest 8 bars (drop or chorus) in one scene. Other
    sections come from it by removing and changing parts.
 3. Drums and bass together. They must work alone before you add chords.
