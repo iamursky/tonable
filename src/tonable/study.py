@@ -24,7 +24,7 @@ from tonable.audio import AudioError
 
 # What the slow split into parts gave, next to the taste profile. Numbers only.
 FOLDER = Path("~/.tonable/studies").expanduser()
-PARTS_FORMAT = 1  # raise it when the numbers in these files change
+PARTS_FORMAT = 2  # raise it when the numbers in these files change
 MAX_SECONDS = 900
 KEPT = 16  # profiles in memory
 DECODE_TIMEOUT = 120
@@ -197,9 +197,8 @@ def _study_parts(files, path, grid):
         quick = _quick(audio.Source(file))
     out["drums"] = {}
     for name, drum in ((LOW, "kick"), (HIGH_MID, "clap_snare"), (HIGH, "hats")):
-        onsets = _onsets(quick["layers"][name], quick["rate"])
         out["drums"][drum] = _pattern(
-            _hits(onsets, quick["rate"], begin, bar, count), count
+            _loud_hits(quick["layers"][name], quick["rate"], begin, bar, count), count
         )
     return out
 
@@ -601,6 +600,27 @@ def _hits(onsets, rate, start, bar, bars):
             if slot not in out or part[i] > out[slot][0]:
                 out[slot] = (part[i], time - slot * step)
     return [(s // SLOTS, s % SLOTS, late) for s, (_, late) in sorted(out.items())]
+
+
+def _loud_hits(energy, rate, start, bar, bars):
+    """Like _hits, but only what is at least half as strong as the strong hits. In a
+    split drum part the soft ones are mostly tails and leftovers of other parts."""
+    lag = max(1, round(0.02 * rate))
+    level = np.sqrt(energy)
+    rise = np.maximum(0, level[lag:] - level[:-lag])
+    reach = round(0.03 * rate)
+    places = (start + np.arange(bars * SLOTS) * bar / SLOTS) * rate - lag / 2
+    strength = np.array(
+        [
+            rise[max(0, at - reach) : max(0, at + reach + 1)].max(initial=0)
+            for at in np.round(places).astype(int)
+        ]
+    )
+    strong = 0.5 * np.percentile(strength, 95)
+    return [
+        (int(i) // SLOTS, int(i) % SLOTS, 0.0)
+        for i in np.flatnonzero((strength > strong) & (strength > 0))
+    ]
 
 
 def _pattern(hits, bars):

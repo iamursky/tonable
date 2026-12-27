@@ -188,7 +188,8 @@ uv tool install --python 3.11 'tonable[models] @ <wheel-URL>'
 tonable models
 ```
 
-From a checkout: `uv sync --extra models`, then `uv run tonable models`. In a client
+From a checkout: `uv sync --python 3.11 --extra models` (onnxruntime has no build for the
+newest Python), then `uv run tonable models`. In a client
 configuration, put `tonable[models] @ <wheel-URL>` after `--from`.
 
 - `study` with `separate: "true"` splits the track with
@@ -196,7 +197,8 @@ configuration, put `tonable[models] @ <wheel-URL>` after `--from`.
   per sixteenth, the pattern of kick, clap and hats, and buzz. It takes about a minute
   for a short track on four processor cores. The first use downloads 80 MB. The split audio
   is deleted; the numbers stay in `~/.tonable/studies`. A rumble under a techno kick is
-  often split badly; then `bass_line` has no line and a low `follow`.
+  often split badly; then `bass_line` has no line and a low `follow`. The drum pattern
+  shows only strong hits, and a kick's click can show up in the clap row.
 - With `reference`, `style` tells how close the two tracks are: about 0.8 and more is the
   same style, below 0.65 another one. It hears genre and kind of sound, not quality.
 

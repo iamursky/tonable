@@ -363,3 +363,15 @@ def test_style_is_told_only_with_the_model(house, monkeypatch):
     out = run_tool("listen", action="study", file=house, reference=house)
     study._profiles.clear()
     assert out["style"] == {"similarity": 1.0, "meaning": "close in style"}
+
+
+def test_soft_leftovers_do_not_fill_the_drum_pattern(folder):
+    left, right = sounds.track(form=[(16, "k")], bpm=128)
+    ghost, _ = sounds.track(form=[(16, "k")], bpm=128, kicks=EVERY)
+    path = write_wav(
+        folder / "ghosts.wav", left + 0.15 * ghost, right, rate=sounds.RATE
+    )
+    with open(path, "rb") as file:
+        quick = study._quick(audio.Source(file))
+    hits = study._loud_hits(quick["layers"][study.LOW], quick["rate"], 0.0, 1.875, 16)
+    assert slots(study._pattern(hits, 16)) == [0, 4, 8, 12]
