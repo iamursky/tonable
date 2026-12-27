@@ -11,6 +11,7 @@ import anyio
 from mcp.server.fastmcp.exceptions import ToolError
 from pydantic import Field
 
+from tonable import taste
 from tonable.review import bar_beats
 from tonable.server import call, mcp
 from tonable.tools import changes, text
@@ -23,6 +24,7 @@ POLL = 1.0
 FILE_TRIES = 5
 START_TIME = 3.0
 MARGIN = 0.5  # seconds recorded after the end, cut before measuring
+MAX_TRACKS = 8  # recorded one by one next to the Main output
 
 CLIP = re.compile(r"t\d+/[sa]\d+")
 STUDY_NOTE = (
@@ -32,7 +34,13 @@ STUDY_NOTE = (
     "instruments share a layer: low is kick and bass together. filled is the share of "
     "sixteenths where the layer sounds. Fix the first differences first, one by one, "
     "and study again. Take the feel of a reference, not its melody. Close numbers do "
-    "not make a track good: ask the user to listen."
+    "not make a track good: ask the user to listen. punch_db, change, drops, buzz and "
+    "style were checked on one listener's words about 26 drafts: hints where to "
+    "listen, not verdicts."
+)
+COMPLAINTS_NOTE = (
+    "past_complaints compares file with drafts the user disliked. Fix and tell the "
+    "user about every line that is not better; ignore it if file is not your draft."
 )
 
 # The recording that `start` began: what `finish` needs to know about it.
@@ -56,6 +64,10 @@ async def listen(
         "scene."
     ) = "",
     scene: text("For start: record this Session scene (number) instead.") = "",
+    tracks: text(
+        "For start: also record these tracks one by one, e.g. t0,t3 (at most 8), to "
+        "find which one buzzes or is too loud. from_bar is then at least 2."
+    ) = "",
     clip: text("For measure: an audio clip, t0/s2 or t0/a1.") = "",
     file: text(
         "For study: an audio file path (WAV, AIFF, MP3, M4A, FLAC), such as the file "
@@ -68,6 +80,10 @@ async def listen(
         "For study: BPM of file, only if the estimate is wrong, e.g. half of it."
     ) = "",
     reference_tempo: text("For study: BPM of reference, only if wrong.") = "",
+    separate: text(
+        "For study: true also splits the tracks into drums, bass and the rest: bass "
+        "line, drum pattern, buzz. Takes minutes; needs the optional extra models."
+    ) = "",
 ) -> dict:
     """Record the Main output and measure it: loudness (LUFS), true peak, frequency
     bands, stereo, and loudness of every 8 bars.
@@ -81,17 +97,20 @@ async def listen(
     study: takes a finished track apart by ear: tempo, key, sections, and for its main
     part the rhythm of each layer, swing, low end, density, balance and width. With
     reference it lists the largest differences and what to try. It says what it is
-    unsure of. Works without Live for file paths, and takes 5-30 s per track;
+    unsure of, and checks file against what the user disliked before (taste notes with
+    a measure). Works without Live for file paths, and takes 5-30 s per track;
     if it answers "studying", call it again with the same arguments.
 
     Tell the user before start: Live plays, and must not be used until finish.
     """
     if action == "start":
-        return _start(from_bar, bars, scene)
+        return _start(from_bar, bars, scene, tracks)
     if action == "finish":
         return await _finish()
     if action == "study":
-        return await _study(file, reference, tempo, reference_tempo)
+        return await _study(
+            file, reference, tempo, reference_tempo, _yes(separate, "separate")
+        )
     if not clip.strip():
         raise ToolError("bad_params: measure needs clip, e.g. t0/a0")
     path = _clip_file(clip)
@@ -99,7 +118,7 @@ async def listen(
     return await _report(path, live_set["tempo"], _bar(live_set), 1, None)
 
 
-def _start(from_bar, bars, scene):
+def _start(from_bar, bars, scene, tracks=""):
     if _job:
         raise ToolError("busy: a recording is open; call listen with action finish")
     live_set = call("read_set")
@@ -107,6 +126,14 @@ def _start(from_bar, bars, scene):
         raise ToolError("playing: Live is playing. Ask the user, then stop it first")
     bar, tempo = _bar(live_set), live_set["tempo"]
     first = _whole(from_bar, "from_bar") if from_bar.strip() else 1
+    alone = _alone(tracks, live_set)
+    if alone and scene.strip():
+        raise ToolError("bad_params: tracks works with the Arrangement, not a scene")
+    if alone and first == 1:
+        # Only while Live plays do all clips begin on the same bar line.
+        first = 2
+        if bars.strip():
+            bars = str(max(1, _whole(bars, "bars") - 1))
     if scene.strip():
         length = _whole(bars, "bars") if bars.strip() else SECTION_BARS
     elif bars.strip():
@@ -138,6 +165,7 @@ def _start(from_bar, bars, scene):
             call("transport", {"action": "jump", "time_beats": 0})
     made = call("create_track", {"kind": "audio", "name": TRACK_NAME})["created"]
     _job.update(
+        alone=alone,
         seconds=seconds,
         tempo=tempo,
         bar=bar,
@@ -149,19 +177,17 @@ def _start(from_bar, bars, scene):
     try:
         if _job["loop"]:
             call("update_set", {"loop": "false"})
-        # Monitoring off: the track must not play the Main output back into it.
-        ready = call(
-            "update_track",
-            {
-                "track": made,
-                "monitoring": "Off",
-                "input": "Resampling",
-                "arm": "true",
-            },
-        )
-        errors = [r["error"] for r in ready["results"] if "error" in r]
-        if errors:
-            raise ToolError("not_ready: " + "; ".join(errors))
+        _get_ready(made, {"input": "Resampling"})
+        slots = [made]
+        for entry in alone:
+            slots.append(
+                call("create_track", {"kind": "audio", "name": entry["temporary"]})[
+                    "created"
+                ]
+            )
+            _get_ready(
+                slots[-1], {"input": entry["track"], "input_channel": "Post Mixer"}
+            )
         if lead:
             if _job["quantization"]:
                 done = call("update_set", {"clip_trigger_quantization": "1 Bar"})
@@ -176,7 +202,7 @@ def _start(from_bar, bars, scene):
                 "transport",
                 {"action": "jump", "time_beats": (first - 1 - lead) * bar},
             )
-        call("transport", {"action": "fire_clip", "track": made, "slot": 0})
+        _fire(slots)
         if lead:
             _check_place((first - 2) * bar, bar, tempo, time.monotonic() - pressed)
         # Before the clip records, Live may count in, and a clip launched while Live
@@ -191,10 +217,48 @@ def _start(from_bar, bars, scene):
         raise
     return {
         "recording": True,
+        "from_bar": first,
         "bars": length,
         "seconds": round(seconds),
         "next": "call listen with action finish",
     }
+
+
+def _alone(tracks, live_set):
+    """The tracks to record one by one, with the name of the temporary track of each."""
+    paths = list(dict.fromkeys(tracks.replace(",", " ").split()))
+    if len(paths) > MAX_TRACKS:
+        raise ToolError(f"bad_params: at most {MAX_TRACKS} tracks")
+    names = {track["path"]: track["name"] for track in live_set["tracks"]}
+    if missing := [path for path in paths if path not in names]:
+        raise ToolError(f"not_found: no track {', '.join(missing)}")
+    return [
+        {"track": path, "name": names[path], "temporary": f"{TRACK_NAME} {path}"}
+        for path in paths
+    ]
+
+
+def _get_ready(track, source):
+    # Monitoring off: the track must not play what it records back into the Main.
+    ready = call(
+        "update_track", {"track": track, "monitoring": "Off", **source, "arm": "true"}
+    )
+    errors = [r["error"] for r in ready["results"] if "error" in r]
+    if errors:
+        raise ToolError("not_ready: " + "; ".join(errors))
+
+
+def _fire(tracks):
+    """Launch the empty slots together: in one request they wait for the same bar."""
+    fire = [{"action": "fire_clip", "track": track, "slot": 0} for track in tracks]
+    if len(fire) == 1:
+        call("transport", fire[0])
+        return
+    actions = [{"command": "transport", "params": params} for params in fire]
+    done = call("batch", {"actions": actions, "stop_on_error": True})["results"]
+    errors = [str(r.get("error")) for r in done if not r["ok"]]
+    if errors:
+        raise ToolError("not_ready: " + "; ".join(errors))
 
 
 def _quantization(live_set):
@@ -239,17 +303,13 @@ async def _finish():
         await anyio.sleep(POLL)
         waited += POLL
 
-    job, file = dict(_job), None
+    job, file, alone = dict(_job), None, []
     try:
         call("transport", {"action": "stop"})
-        for _ in range(FILE_TRIES):
-            await anyio.sleep(POLL)
-            if not call("read_track", {"track": path})["session_clips"]:
-                continue
-            clip = call("read_clip", {"track": path, "slot": 0})
-            file = (clip.get("audio") or {}).get("file")
-            if file and os.path.exists(file):
-                break
+        file = await _recorded(path)
+        for entry in job["alone"]:
+            at = _track(entry["temporary"])
+            alone.append((entry, await _recorded(at) if at else None))
     finally:
         _clean_up()
     if not file:
@@ -260,18 +320,74 @@ async def _finish():
             f"only {out['seconds']:g} of {job['seconds']:.1f} seconds were recorded"
         )
     out["file"] = file
+    if alone:
+        out["tracks"] = await anyio.to_thread.run_sync(_report_alone, file, alone, job)
+        out["note"] += (
+            " tracks: each after its own volume, before the Main; buzz_db is the "
+            "flutter of that track against the whole mix in the same range."
+        )
+    return out
+
+
+async def _recorded(track):
+    """The file of the clip that `track` recorded, or None."""
+    for _ in range(FILE_TRIES):
+        await anyio.sleep(POLL)
+        if not call("read_track", {"track": track})["session_clips"]:
+            continue
+        clip = call("read_clip", {"track": track, "slot": 0})
+        file = (clip.get("audio") or {}).get("file")
+        if file and os.path.exists(file):
+            return file
+    return None
+
+
+def _report_alone(whole, alone, job):
+    from tonable import audio, stems, study
+
+    def bar_at(second):
+        return job["first"] + int(second * job["tempo"] / 60 / job["bar"])
+
+    def samples(path):
+        with open(path, "rb") as file:
+            source = audio.Source(file)
+            length = min(source.length, round(job["seconds"] * source.rate))
+            return source.read(0, length).mean(axis=0), source.rate
+
+    mix, rate = samples(whole)
+    out = []
+    for entry, path in alone:
+        row = {"track": entry["track"], "name": entry["name"], "file": path}
+        out.append(row)
+        if path is None:
+            row["error"] = "nothing was recorded"
+            continue
+        try:
+            measured = audio.measure(path, job["seconds"])
+            row["loudness_lufs"] = measured["loudness_lufs"]
+            if measured["loudness_lufs"] is None:
+                row["error"] = "silent in these bars"
+                continue
+            row["bands_db"] = measured["bands_db"]
+            found = stems.buzz(samples(path)[0], mix, rate)
+            row |= study.buzz_report(found, bar_at)
+            row["buzz_bar"] = row.pop("buzz_at", None)
+        except audio.AudioError as err:
+            row["error"] = str(err)
     return out
 
 
 def _clean_up():
-    """Stop, and remove the temporary track. The audio file stays in the project."""
+    """Stop, and remove the temporary tracks. The audio files stay in the project."""
     scene, loop = _job.get("scene"), _job.get("loop")
     quantization = _job.get("quantization")
+    names = [TRACK_NAME, *(entry["temporary"] for entry in _job.get("alone", []))]
     _job.clear()
     call("transport", {"action": "stop"})
-    path = _track()
-    if path is not None:
-        call("delete", {"target": path, "name": TRACK_NAME})
+    for name in names:
+        path = _track(name)
+        if path is not None:
+            call("delete", {"target": path, "name": name})
     if scene:
         call("transport", {"action": "stop_all_clips"})
     if loop:
@@ -280,10 +396,10 @@ def _clean_up():
         call("update_set", {"clip_trigger_quantization": quantization})
 
 
-def _track():
+def _track(name=TRACK_NAME):
     """The temporary track's address now: the user may have moved tracks."""
     for track in call("read_set")["tracks"]:
-        if track["name"] == TRACK_NAME:
+        if track["name"] == name:
             return track["path"]
     return None
 
@@ -295,11 +411,14 @@ def _clip_file(clip):
     return path
 
 
-async def _study(file, reference, tempo, reference_tempo):
+async def _study(file, reference, tempo, reference_tempo, separate):
     if not file.strip():
         raise ToolError("bad_params: study needs file: a path or an audio clip")
-    from tonable import study
+    from tonable import separate as splitter
+    from tonable import study, style
 
+    if separate and not splitter.available():
+        raise ToolError(f"not_installed: {splitter.MISSING}")
     asked = {"file": (file, _bpm(tempo, "tempo"))}
     if reference.strip():
         asked["reference"] = (reference, _bpm(reference_tempo, "reference_tempo"))
@@ -308,7 +427,7 @@ async def _study(file, reference, tempo, reference_tempo):
         target = target.strip()
         path = _clip_file(target) if CLIP.fullmatch(target) else target
         try:
-            jobs[name] = (target, study.begin(path, bpm))
+            jobs[name] = (target, study.begin(path, bpm, separate))
         except study.AudioError as err:
             raise ToolError(f"bad_audio: {target}: {err}") from None
     futures = [job for _, job in jobs.values()]
@@ -317,13 +436,34 @@ async def _study(file, reference, tempo, reference_tempo):
         return {"studying": True, "next": "call again with the same arguments"}
     for name, (target, job) in jobs.items():
         try:
-            out[name] = job.result()
+            # A copy: the profile itself stays in memory for the next question.
+            out[name] = dict(job.result())
         except study.AudioError as err:
             raise ToolError(f"bad_audio: {target}: {err}") from None
     if "reference" in out:
         out["differences"] = study.compare(out["file"], out["reference"])
+        marks = [out[name].get("_style") for name in ("file", "reference")]
+        if all(marks):
+            out["style"] = style.compare(*marks)
     out["note"] = STUDY_NOTE
+    try:
+        if past := taste.check(out["file"]):
+            out["past_complaints"] = past
+            out["note"] += " " + COMPLAINTS_NOTE
+    except taste.TasteError as err:
+        out["past_complaints"] = f"not checked, tell the user: {err}"
+    for name in jobs:
+        hidden = [key for key in out[name] if key.startswith("_")]
+        for key in hidden:
+            del out[name][key]
     return out
+
+
+def _yes(value, name):
+    value = value.strip().lower()
+    if value not in ("", "true", "yes", "1", "false", "no", "0"):
+        raise ToolError(f"bad_params: {name} must be true or empty")
+    return value in ("true", "yes", "1")
 
 
 def _bpm(value, name):

@@ -107,7 +107,7 @@ def update_track(song, p):
             ("output_channel", "output_routing_channel"),
         ):
             if p.get(key) not in (None, ""):
-                results.append(_set_routing(track, key, attr, str(p[key])))
+                results.append(_set_routing(song, track, key, attr, str(p[key])))
         for field, attr, convert in (
             ("pan_left", "left_split_stereo", _pan),
             ("pan_right", "right_split_stereo", _pan),
@@ -317,16 +317,22 @@ def _set_send(song, mixer, send):
     return _set_param(field, sends[i], _db(value))
 
 
-def _set_routing(track, key, attr, wanted):
+def _set_routing(song, track, key, attr, wanted):
+    """`wanted` is the name Live shows, or for another track its address, e.g. t3."""
     options = list(getattr(track, "available_" + attr + "s", []) or [])
     names = [o.display_name for o in options]
-    for option in options:
-        if option.display_name.strip().casefold() == wanted.strip().casefold():
-            try:
-                setattr(track, attr, option)
-            except Exception as err:
-                return {"field": key, "error": _why(err)}
-            return {"field": key, "now": getattr(track, attr).display_name}
+    name = wanted.strip().casefold()
+    fits = [o for o in options if o.display_name.strip().casefold() == name]
+    if not fits and not key.endswith("channel") and re.fullmatch(r"t\d+", name):
+        # Live has its own names for tracks here, so compare the track itself.
+        source = objects.track(song, name)
+        fits = [o for o in options if getattr(o, "attached_object", None) == source]
+    if fits:
+        try:
+            setattr(track, attr, fits[0])
+        except Exception as err:
+            return {"field": key, "error": _why(err)}
+        return {"field": key, "now": getattr(track, attr).display_name}
     return {"field": key, "error": f"no {key} {wanted!r}; options: {names}"}
 
 

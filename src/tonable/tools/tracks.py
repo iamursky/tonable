@@ -73,7 +73,9 @@ def update_track(
     ) = "",
     arm: text("Record arm: true / false. Empty: unchanged.") = "",
     color_index: text("Live's color number. Empty: unchanged.") = "",
-    input: text("Input routing by the name Live shows, e.g. All Ins.") = "",
+    input: text(
+        "Input routing by the name Live shows, or another track, e.g. t3."
+    ) = "",
     output: text("Output routing by the name Live shows, e.g. Master.") = "",
     input_channel: text("Input channel by the name Live shows, e.g. 1/2.") = "",
     output_channel: text("Output channel by the name Live shows, e.g. 1/2.") = "",

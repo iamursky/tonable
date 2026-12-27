@@ -56,6 +56,10 @@ else controlling Live: its undo history is shared.
   loudness must match within 0.5 LU. Repeat with `scene`, and with a count-in set.
   Then `start` with `from_bar` 9 and launch quantization 4 Bars: the file must begin
   exactly on bar 9, and launch quantization must be 4 Bars again after `finish`.
+- `listen`: `start` with 8 bars and `tracks` naming the kick and one more track. Look at
+  the temporary tracks: input is that track, channel Post Mixer. After `finish` all of
+  them must be gone, each file must hold only its own track, and all must begin together:
+  put them on audio tracks under the Main recording and compare the first hits.
 
 ## Checks for the 0.6 additions
 

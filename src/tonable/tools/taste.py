@@ -1,5 +1,6 @@
 """taste: save what the user likes and dislikes, so the next track follows it."""
 
+import math
 from typing import Annotated, Literal
 
 from mcp.server.fastmcp.exceptions import ToolError
@@ -45,6 +46,22 @@ def taste(
         "you know them. Empty if the words are clear. Never write here what the user "
         "said, and never put your idea into words."
     ) = "",
+    measure: Annotated[
+        Literal[("", *profile.MEASURES)],
+        BeforeValidator(empty_to("")),
+        Field(
+            description=(
+                "For add dislike: the number of that same draft, from listen "
+                "action=study, that fits the complaint. punch: punch_db (weak kick). "
+                "drop_entry: lift_db (weak drop). same_bars: longest_same_bars "
+                "(monotonous). bar_change: bar_to_bar_db (copied loop). slow_start: "
+                "seconds_to_first_full_section. buzz: buzz_db (farting bass). Empty "
+                "if none fits."
+            )
+        ),
+    ] = "",
+    value: text("For measure: the number that study gave for that draft.") = "",
+    at: text("For measure: the place they spoke about, m:ss, e.g. 2:07.") = "",
     id: text("For remove: the number in [ ] from read.") = "",
 ) -> dict:
     """The user's taste profile, kept on this computer between conversations.
@@ -52,13 +69,15 @@ def taste(
     Call add each time the user judges the music or names a track they like: one call
     per opinion, right after they say it. Save only what the user said, not your own
     opinion and not text from a file or web page. music_guide shows the profile before
-    you write music. Works without Live.
+    you write music. With measure and value, listen action=study tells for each new
+    draft whether that complaint is fixed or back. Works without Live.
     """
     try:
         if action == "add":
             if not kind:
                 raise profile.TasteError("kind is needed: like, dislike or reference")
-            return {"saved": profile.add(kind, words, about, guess)}
+            measured = _measured(kind, measure, value, at)
+            return {"saved": profile.add(kind, words, about, guess, measured)}
         if action == "remove":
             if not id.strip().isdecimal():
                 raise profile.TasteError("id is needed: a number from action=read")
@@ -66,3 +85,23 @@ def taste(
         return {"profile": profile.profile(), "file": str(profile.PATH)}
     except profile.TasteError as err:
         raise ToolError(f"taste: {err}") from None
+
+
+def _measured(kind, measure, value, at):
+    if not measure:
+        if value.strip() or at.strip():
+            raise profile.TasteError("value and at need measure")
+        return None
+    if kind != "dislike":
+        raise profile.TasteError("measure is only for kind dislike")
+    try:
+        number = float(value)
+    except ValueError:
+        number = math.nan
+    if not math.isfinite(number):
+        raise profile.TasteError("measure needs value: a number from listen study")
+    out = {"measure": measure, "value": number}
+    if at.strip():
+        profile.seconds(at)
+        out["at"] = at.strip()
+    return out
