@@ -134,7 +134,8 @@ def _start(from_bar, bars, scene):
         call("transport", {"action": "fire_scene", "scene": scene})
     else:
         call("transport", {"action": "back_to_arranger"})
-        call("transport", {"action": "jump", "time_beats": (first - 1 - lead) * bar})
+        if not lead:
+            call("transport", {"action": "jump", "time_beats": 0})
     made = call("create_track", {"kind": "audio", "name": TRACK_NAME})["created"]
     _job.update(
         seconds=seconds,
