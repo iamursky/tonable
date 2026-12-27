@@ -188,7 +188,7 @@ def test_a_slow_study_answers_before_the_client_gives_up(house, monkeypatch):
     from tonable.tools import listen
 
     slow = Future()
-    monkeypatch.setattr(study, "begin", lambda path, tempo: slow)
+    monkeypatch.setattr(study, "begin", lambda path, tempo, split: slow)
     monkeypatch.setattr(listen, "WAIT", 0.01)
     assert run_tool("listen", action="study", file=house)["studying"]
     slow.set_result({"key": None})
@@ -238,3 +238,128 @@ def test_study_refuses_bad_arguments(house):
     ):
         with pytest.raises(ToolError, match=reason):
             run_tool("listen", action="study", **arguments)
+
+
+def test_drops_and_repetition(folder):
+    form = [(8, "kh"), (12, "kchsbm"), (4, "m"), (12, "kchsbm")]
+    first = study.study(saved(folder / "drops.wav", form=form, bpm=130))
+    assert first["form"]["seconds_to_first_full_section"] == round(8 * 240 / 130)
+    assert first["change"]["longest_same_bars"] == 12
+    assert first["change"]["bar_to_bar_db"] < 0.3  # every bar is a copy
+    (drop,) = [d for d in first["form"]["drops"] if d["bar"] == 25]
+    assert drop["at"] == "0:44" and drop["lift_db"] > 5
+    # With drums right up to the drop the entry is weaker.
+    form[2] = (4, "chsm")
+    second = study.study(saved(folder / "weak.wav", form=form, bpm=130, kicks=(0, 8)))
+    weak = [d["lift_db"] for d in second["form"]["drops"] if d["bar"] == 25]
+    assert not weak or weak[0] < drop["lift_db"]
+
+
+def test_punch_falls_when_long_notes_cover_the_kick(folder):
+    settings = {"form": [(16, "kb")], "bpm": 130}
+    dry = study.study(saved(folder / "dry.wav", **settings, bass=((2, 33),)))
+    settings["form"] = [(16, "kbm")]
+    covered = study.study(
+        saved(folder / "covered.wav", **settings, bass=((2, 33),), chords=range(0, 16))
+    )
+    assert covered["punch_db"] < dry["punch_db"] - 1
+
+
+def split_into_layers(calls):
+    """Stands in for Demucs: the same track again, one layer per part."""
+
+    def split(path, folder):
+        calls.append(path)
+        layers = {
+            "drums": ("kh", "kch"),
+            "bass": ("", "b"),
+            "other": ("", "m"),
+            "vocals": ("", ""),
+        }
+        return {
+            part: saved(
+                Path(folder) / f"{part}.wav", form=[(8, first), (16, then)], bpm=128
+            )
+            for part, (first, then) in layers.items()
+        }
+
+    return split
+
+
+def test_parts_tell_the_bass_line_and_the_drums(folder, monkeypatch):
+    calls = []
+    monkeypatch.setattr(study.separate, "available", lambda: True)
+    monkeypatch.setattr(study.separate, "split", split_into_layers(calls))
+    file = saved(folder / "parts.wav", form=[(8, "kh"), (16, "kchbm")], bpm=128)
+    found = study.study(file, split=True)["parts"]
+    assert found["bass_line"]["bars"] == 1
+    line = found["bass_line"]["line"][0].split()
+    assert [line[i] for i in (0, 2, 6, 10, 14)] == [".", "A0", "A0", "A0", "C1"]
+    assert slots(found["drums"]["kick"]) == [0, 4, 8, 12]
+    assert {4, 12} <= set(slots(found["drums"]["clap_snare"]))
+    assert {2, 6, 10, 14} <= set(slots(found["drums"]["hats"]))
+    assert found["buzz_db"] is not None and found["buzz_at"]
+    # The slow split is done once per file, even after a restart.
+    assert study.study(file, split=True)["parts"] == found
+    assert len(calls) == 1
+
+
+def test_separate_without_the_extra_says_what_to_install(house, monkeypatch):
+    monkeypatch.setattr(study.separate, "available", lambda: False)
+    with pytest.raises(ToolError, match=r"tonable\[models\]"):
+        run_tool("listen", action="study", file=house, separate="true")
+    with pytest.raises(ToolError, match="separate must be"):
+        run_tool("listen", action="study", file=house, separate="maybe")
+
+
+def test_study_says_whether_an_old_complaint_is_fixed(house, profile):
+    def note(measure, value, **extra):
+        run_tool(
+            "taste",
+            action="add",
+            kind="dislike",
+            words=measure,
+            measure=measure,
+            value=str(value),
+            **extra,
+        )
+
+    note("punch", profile["punch_db"])
+    note("same_bars", 32)
+    note("bar_change", 9)
+    note("buzz", -8.3, at="1:17")
+    out = run_tool("listen", action="study", file=house)
+    states = {row["measure"]: row["state"] for row in out["past_complaints"]}
+    assert states["punch"] == "same as when the user complained"
+    assert states["same_bars"] == "better than then"
+    assert states["bar_change"] == "worse than when the user complained"
+    assert "separate" in states["buzz"]
+    assert "past_complaints" in out["note"]
+    assert not any(key.startswith("_") for key in out["file"])
+
+
+def test_the_drop_nearest_to_the_complaint_is_compared():
+    from tonable import taste
+
+    taste.add(
+        "dislike",
+        "no hit",
+        measured={"measure": "drop_entry", "value": 5.9, "at": "2:07"},
+    )
+    drops = [{"at": "0:35", "lift_db": 9.0}, {"at": "1:45", "lift_db": 6.5}]
+    (row,) = taste.check({"form": {"drops": drops}})
+    assert (row["now"], row["at"]) == (6.5, "1:45")
+    assert row["state"].startswith("same")
+    drops[1]["lift_db"] = 16.6
+    assert taste.check({"form": {"drops": drops}})[0]["state"] == "better than then"
+
+
+def test_style_is_told_only_with_the_model(house, monkeypatch):
+    out = run_tool("listen", action="study", file=house, reference=house)
+    assert "style" not in out
+    study._profiles.clear()
+    monkeypatch.setattr(study.style, "available", lambda: True)
+    monkeypatch.setattr(study.style, "fingerprint", lambda *_: [0.6, 0.8])
+    out = run_tool("listen", action="study", file=house, reference=house)
+    study._profiles.clear()
+    assert out["style"] == {"similarity": 1.0, "meaning": "close in style"}

@@ -37,6 +37,13 @@ Daniel P. W. Ellis, Brian Whitman and Paul Lamere, ISMIR 2011) and the MSD Allmu
 genre assignments of TU Wien (Alexander Schindler, Rudolf Mayer and Andreas Rauber,
 ISMIR 2012); neither is included.
 
+## Sound models: not included
+
+The optional extra `models` installs Demucs (MIT, Meta Platforms and Alexandre Défossez)
+and onnxruntime (MIT, Microsoft). `tonable models` downloads an ONNX copy of LAION's CLAP
+model (Apache 2.0), and Demucs downloads its own weights, for which its author names no
+license. None of them is part of Tonable's archives.
+
 ## Chordonomicon: not MIT, non-commercial
 
 https://arxiv.org/abs/2410.22046

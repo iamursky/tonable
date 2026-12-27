@@ -75,7 +75,10 @@ measured in real songs into the `songs` topic and into limits for `review_music`
 change in the Remote Script. `audio.py` measures a file that `listen` recorded from the
 Main output; it needs numpy, loaded on first use. `study.py` takes a finished track
 apart (beat grid, sections, rhythm per layer) and compares two of them; plain numpy was
-enough, so there is no librosa or neural model to install. See [knowledge](knowledge.md) for sources and rules.
+enough, so the normal install has no librosa or neural model. The extra `models` adds two:
+`separate.py` runs Demucs in its own process, so its memory is free afterwards, and
+`stems.py` reads bass line and buzz from the parts; `style.py` runs CLAP with
+onnxruntime. Both are found at run time and nothing else depends on them. See [knowledge](knowledge.md) for sources and rules.
 
 ## Property tables and clip addresses
 

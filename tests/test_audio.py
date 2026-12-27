@@ -142,7 +142,7 @@ class Recorder:
     """A song that records a file when the slot of a new audio track is fired."""
 
     def __init__(self, song, file):
-        self.song, self.file, self.log = song, file, []
+        self.song, self.file, self.log, self.alone = song, file, [], []
         song.tempo, song.is_playing, song.loop = 240.0, False, True
         song.loop_start, song.loop_length, song.cue_points = 0.0, 4.0, []
         song.scenes = [SimpleNamespace(name="A", fire=lambda: self.play("scene"))]
@@ -177,17 +177,29 @@ class Recorder:
             SimpleNamespace(display_name=n) for n in names
         ]
         track.current_monitoring_state = 1
+        track.available_input_routing_types += [
+            SimpleNamespace(display_name=f"{i + 1}-Live's own name", attached_object=t)
+            for i, t in enumerate(self.song.tracks)
+        ]
+        track.available_input_routing_channels = [
+            SimpleNamespace(display_name=n) for n in ("Pre FX", "Post Mixer")
+        ]
         self.song.tracks.insert(index, track)
         self.track = track
 
     def record(self, track, slot):
         assert track.arm and track.current_monitoring_state == 2
-        assert track.input_routing_type.display_name == "Resampling"
+        source = getattr(track.input_routing_type, "attached_object", None)
+        if source is None:
+            assert track.input_routing_type.display_name == "Resampling"
+        else:
+            assert track.input_routing_channel.display_name == "Post Mixer"
+            self.alone.append(source)
         # As seen in Live: from stop, a launched clip starts the song from the start;
         # while it plays, the clip waits for the next bar.
         if not self.song.is_playing or self.song.lost:
             self.song.current_song_time = 0.0
-        elif self.song.clip_trigger_quantization == 4:
+        elif self.song.clip_trigger_quantization == 4 and source is None:
             self.song.current_song_time += 4.0
         self.play("record")
         slot.clip = fake_live.clip("rec", midi=False)
@@ -232,6 +244,33 @@ def test_listen_records_measures_and_cleans_up(studio):
 def test_listen_from_the_first_bar_needs_no_bar_before(studio):
     run_tool("listen", action="start", bars="4")
     assert studio.log == [("record", 0.0, False)]
+
+
+def test_listen_records_tracks_one_by_one(studio):
+    before = list(studio.song.tracks)
+    begun = run_tool("listen", action="start", bars="4", tracks="t0, t2")
+    # Bar 1 cannot be started together, so bars 2 to 4 are left.
+    assert (begun["from_bar"], begun["bars"]) == (2, 3)
+    assert studio.alone == [before[0], before[2]]
+    assert studio.log[0] == ("continue", 0.0, False)
+    out = run_tool("listen", action="finish")
+    rows = out["tracks"]
+    assert [row["track"] for row in rows] == ["t0", "t2"]
+    assert rows[0]["name"] == before[0].name
+    assert rows[0]["loudness_lufs"] == pytest.approx(-20, abs=0.2)
+    assert rows[0]["bands_db"] and rows[0]["buzz_db"] < -30
+    assert studio.song.tracks == before and listen._job == {}
+
+
+def test_listen_checks_the_tracks_it_is_given(studio):
+    for tracks, scene, error in (
+        ("t9", "", "no track t9"),
+        ("t0", "0", "Arrangement"),
+        (" ".join(f"t{i}" for i in range(9)), "", "at most 8"),
+    ):
+        with pytest.raises(ToolError, match=error):
+            run_tool("listen", action="start", bars="4", tracks=tracks, scene=scene)
+    assert len(studio.song.tracks) == 3 and studio.log == []
 
 
 def test_listen_stops_when_live_plays_from_another_place(studio):
@@ -296,7 +335,7 @@ def test_failed_start_leaves_nothing_behind(studio, monkeypatch):
 
     def without_resampling(index):
         create(index)
-        studio.track.available_input_routing_types.pop()
+        studio.track.available_input_routing_types.clear()
 
     studio.song.create_audio_track = without_resampling
     with pytest.raises(ToolError, match="Resampling"):

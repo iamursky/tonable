@@ -95,3 +95,25 @@ def test_a_broken_file_is_reported_and_never_replaced(content):
     for topic in ("workflow", "mix"):
         body = guide(topic)
         assert "was not read" in body and body.endswith(guides.read(topic))
+
+
+def test_a_complaint_can_carry_a_number_of_the_draft():
+    run_tool(
+        "taste",
+        action="add",
+        kind="dislike",
+        words="weak drop",
+        measure="drop_entry",
+        value="5.9",
+        at="2:07",
+    )
+    assert "Measured then: drop_entry 5.9 at 2:07" in run_tool("taste")["profile"]
+    for extra, error in (
+        ({"measure": "punch"}, "needs value"),
+        ({"measure": "punch", "value": "nan"}, "needs value"),
+        ({"value": "3"}, "need measure"),
+        ({"measure": "drop_entry", "value": "3", "at": "bar 9"}, "like 2:07"),
+        ({"measure": "punch", "value": "3", "kind": "like"}, "only for kind dislike"),
+    ):
+        with pytest.raises(ToolError, match=error):
+            add(**extra)

@@ -18,6 +18,16 @@ HEADINGS = {
     "reference": "Reference tracks",
 }
 KINDS = tuple(HEADINGS)
+# Numbers of listen action=study that a complaint can point to: (more is better, the
+# smallest change one is likely to hear). The limits were chosen for Tonable.
+MEASURES = {
+    "punch": (True, 0.7),
+    "drop_entry": (True, 2.0),
+    "same_bars": (False, 4),
+    "bar_change": (True, 0.4),
+    "slow_start": (False, 8),
+    "buzz": (False, 2.0),
+}
 # music_guide sends the whole profile to the model, so it must stay short.
 MAX_ENTRIES = 60
 MAX_TEXT = 400
@@ -67,11 +77,22 @@ def _valid(entry):
         and entry.get("kind") in KINDS
         and all(isinstance(entry.get(k), str) for k in ("words", "date"))
         and all(isinstance(entry.get(k, ""), str) for k in ("about", "guess"))
+        and _valid_measure(entry.get("measured"))
     )
 
 
-def add(kind, words, about="", guess=""):
-    """Save one opinion and return it."""
+def _valid_measure(measured):
+    return measured is None or (
+        isinstance(measured, dict)
+        and isinstance(measured.get("measure"), str)
+        and type(measured.get("value")) in (int, float)
+        and isinstance(measured.get("at", ""), str)
+    )
+
+
+def add(kind, words, about="", guess="", measured=None):
+    """Save one opinion and return it. `measured` is the number of the track they
+    spoke about: {"measure": one of MEASURES, "value": number, "at": "m:ss" or ""}."""
     fields = {"words": words, "about": about, "guess": guess}
     # One line per field, so a note cannot look like a heading of the profile.
     fields = {name: " ".join(value.split()) for name, value in fields.items()}
@@ -84,6 +105,9 @@ def add(kind, words, about="", guess=""):
     for entry in entries:
         if all(entry.get(name, "") == value for name, value in fields.items()):
             if entry["kind"] == kind:
+                if measured and entry.get("measured") != measured:
+                    entry["measured"] = measured
+                    _save(entries)
                 return entry
     if len(entries) >= MAX_ENTRIES:
         raise TasteError(
@@ -95,6 +119,7 @@ def add(kind, words, about="", guess=""):
         "kind": kind,
         "date": date.today().isoformat(),
         **{name: value for name, value in fields.items() if value},
+        **({"measured": measured} if measured else {}),
     }
     _save([*entries, entry])
     return entry
@@ -145,7 +170,74 @@ def _line(entry):
         line += f" (about: {entry['about']})"
     if entry.get("guess"):
         line += f" Guess: {entry['guess']}"
+    if entry.get("measured"):
+        at = entry["measured"].get("at")
+        line += f" Measured then: {entry['measured']['measure']} "
+        line += f"{entry['measured']['value']:g}" + (f" at {at}" if at else "")
     return line
+
+
+# --- old complaints against a new draft --------------------------------------
+
+
+def check(profile):
+    """What the user disliked and Tonable measured, against the same number of a new
+    study profile: did it get better, or is it back?"""
+    out = []
+    for entry in load():
+        then = entry.get("measured")
+        if entry["kind"] != "dislike" or not then or then["measure"] not in MEASURES:
+            continue
+        more, limit = MEASURES[then["measure"]]
+        row = {"note": entry["id"], "words": entry["words"]}
+        row |= {"measure": then["measure"], "then": then["value"]}
+        now, place = _now(profile, then["measure"], then.get("at", ""))
+        if now is None:
+            hint = "; study with separate" if then["measure"] == "buzz" else ""
+            out.append(row | {"state": f"not measured in this file{hint}"})
+            continue
+        gain = (now - then["value"]) * (1 if more else -1)
+        if gain >= limit:
+            state = "better than then"
+        elif gain > -limit:
+            state = "same as when the user complained"
+        else:
+            state = "worse than when the user complained"
+        out.append(row | {"now": now, **place, "state": state})
+    return out
+
+
+def _now(profile, measure, at):
+    """(the number in a study profile, where it is)."""
+    change, form = profile.get("change", {}), profile.get("form", {})
+    if measure == "punch":
+        return profile.get("punch_db"), {}
+    if measure == "bar_change":
+        return change.get("bar_to_bar_db"), {}
+    if measure == "slow_start":
+        return form.get("seconds_to_first_full_section"), {}
+    if measure == "same_bars":
+        return change.get("longest_same_bars"), {"at": change.get("same_from")}
+    if measure == "buzz":
+        found = profile.get("parts") or {}
+        return found.get("buzz_db"), {"at": found.get("buzz_at")}
+    drops = form.get("drops")
+    if not drops:
+        return None, {}
+    if at:
+        # A new draft may be longer or shorter, so take the drop closest in time.
+        drop = min(drops, key=lambda d: abs(seconds(d["at"]) - seconds(at)))
+    else:
+        drop = min(drops, key=lambda d: d["lift_db"])
+    return drop["lift_db"], {"at": drop["at"]}
+
+
+def seconds(clock):
+    """Seconds of "m:ss"; TasteError if it is something else."""
+    minutes, _, rest = clock.strip().partition(":")
+    if not (minutes.isdecimal() and rest.isdecimal() and int(rest) < 60):
+        raise TasteError(f"at must be a time like 2:07, not {clock!r}")
+    return int(minutes) * 60 + int(rest)
 
 
 def with_guide(body, full):

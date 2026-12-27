@@ -4,7 +4,8 @@ Set safe starting values, then measure with listen: loudness, true peak, frequen
 stereo. With a reference track, use listen action=study: file is your recording,
 reference is the finished track. It lists the largest differences in rhythm, low end,
 density, balance and width. Fix arrangement differences (hits, filled) before EQ.
-Change one thing, measure again, and ask the user to judge.
+Change one thing, measure again, and ask the user to judge. Fix past_complaints first.
+To find which track causes a problem, use listen start with tracks.
 
 Fix the arrangement first: if two parts fight, change the octave, shorten notes, or
 remove one. EQ comes after.

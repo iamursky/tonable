@@ -272,6 +272,23 @@ def uninstall(library, *, yes=False, dry_run=False):
     print("In Live, set the Tonable Control Surface slot back to None.")
 
 
+def models():
+    """Download the sound model of `listen` study and tell what is ready."""
+    from tonable import separate, style
+
+    ready = {"demucs": separate.available(), "onnxruntime": style._runtime()}
+    for name, found in ready.items():
+        print(f"{'OK   ' if found else 'FAIL '} {name}")
+    if not all(ready.values()):
+        print('      Install Tonable with the extra "models"; see docs/tools.md.')
+        return 1
+    if not (style.FOLDER / style.NAME).exists():
+        print(f"Downloading the style model, {style.MEGABYTES} MB...")
+    print(f"OK    {style.download()}")
+    print("Demucs downloads its own model, 80 MB, the first time it is used.")
+    return 0
+
+
 def doctor(session_path=None, library=None):
     """Print each check with OK or FAIL; return 0 when all pass."""
     failures = 0

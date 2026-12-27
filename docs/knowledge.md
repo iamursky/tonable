@@ -96,6 +96,25 @@ everything else works. To compute it again:
 - The key is an estimate: the one in which most chords fit, with extra weight for the
   first, the last and the most common chord.
 
+## Sound models
+
+Used by `listen` study only when the user installs them; no weights are in this repository.
+
+| Model | Use | License |
+|---|---|---|
+| [HTDemucs](https://github.com/adefossez/demucs) | Split a track into parts | Code MIT; weights: no license named |
+| [CLAP, music and speech](https://huggingface.co/laion/larger_clap_music_and_speech), [ONNX copy](https://huggingface.co/Xenova/larger_clap_music_and_speech) | Similarity of style | Apache 2.0 |
+
+Tried or read, not used:
+
+- [basic-pitch](https://github.com/spotify/basic-pitch) (Apache 2.0) for the bass line. On
+  six made-up bass lines, `stems.py` found all 40 notes and basic-pitch 31. Six lines are
+  few, but one bass note at a time on a known grid needs no model.
+- [MuScriptor](https://huggingface.co/MuScriptor/muscriptor-medium): weights are CC BY-NC
+  4.0 and need an account.
+- [MuQ](https://huggingface.co/OpenMuQ/MuQ-MuLan-large): weights are CC BY-NC 4.0, and
+  CLAP already told the styles apart.
+
 ## Read, not used yet
 
 | Source | Use later | License |

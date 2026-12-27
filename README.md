@@ -192,6 +192,8 @@ Your taste profile is saved in `~/.tonable/taste.json`, also with owner-only
 permissions; you can edit or delete it. Tonable itself has no hosted service and
 requires no API key. Your MCP client may send tool results, including Set names, preset
 paths and your taste profile, to its model provider.
+The optional sound models are downloaded from Hugging Face into `~/.tonable/models` and
+the Hugging Face cache; your audio stays on your computer.
 Never share the session file or commit local reports without reviewing them.
 
 Edits use Live's shared undo history. `batch` groups changes into one step but is

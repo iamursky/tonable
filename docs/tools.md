@@ -132,7 +132,14 @@ recorded samples. The limit is 10 minutes. The Arrangement loop is off during th
 recording. With `from_bar` 2 or later, playback starts one bar earlier, and launch
 quantization is 1 Bar until `finish`. Bar numbers assume one tempo. Loudness follows ITU-R BS.1770-4.
 
-`music_guide`, `review_music` and `listen` were tested with a fake Live API only.
+With `tracks` (for example `t0,t3`, at most 8), `start` also records those tracks one by
+one, each into its own temporary track, after the track's volume and before the Main.
+`finish` then gives loudness, bands and buzz for each, so you can find the track that
+causes a problem. The recording starts at bar 2 or later: only while Live plays do all
+clips begin together.
+
+`music_guide`, `review_music` and `listen` were tested with a fake Live API only. The
+recording of single tracks was never tried in real Live.
 
 ### Studying a reference track
 
@@ -144,12 +151,57 @@ on a file path or an audio clip, without Live for paths. WAV and AIFF are read d
   and where hits fall in each frequency layer.
 - Often uncertain: key of a track with few notes, half against double tempo, which beat
   starts the bar, the exact bass note under a kick. Such cases are listed in `unsure`.
-- Not possible: separate instruments. The low layer is kick and bass together, and the
-  mid layer mixes vocals, stabs and percussion. `low_notes_by_beat` helps with a kick on
-  every beat: notes on the beat are mostly the kick, notes between are mostly the bass.
+- Not possible without `separate`: single instruments. The low layer is kick and bass
+  together, and the mid layer mixes vocals, stabs and percussion. `low_notes_by_beat`
+  helps with a kick on every beat: notes on the beat are mostly the kick, notes between
+  are mostly the bass.
+
+Some numbers follow what listeners complain about:
+
+| Result | Complaint | Meaning |
+|---|---|---|
+| `punch_db` | weak kick | share of short hits in 50-1500 Hz; higher is punchier |
+| `form.drops`, `lift_db` | weak drop | first 8 beats of the drop against the beat before |
+| `change.longest_same_bars` | monotonous | longest stretch without a clear change |
+| `change.bar_to_bar_db` | copied loop | below about 0.5, bars are copies of each other |
+| `parts.buzz_db` | farting bass | flutter of the bass and low mids against the mix |
+
+They were checked against the words of one listener about 26 drafts, and against 6
+finished tracks. That is a small sample: use them as hints where to listen. Buzz is the
+least certain: the worst places of finished tracks reached -9.1 dB, and drafts called
+"farting" began at -9.0.
+
+Save such a complaint with `taste` and add `measure`, `value` and `at`. From then on
+`study` returns `past_complaints`: for each one, the number then, the number now, and
+whether it is better or back.
 
 With `reference`, `differences` lists at most 12 rows, the largest first. The limits and
-the advice were chosen for Tonable. Audio is only read; nothing is copied or uploaded.
+the advice were chosen for Tonable. Audio is only read; nothing is uploaded.
+
+### Optional: parts and style
+
+Two models are not in the normal install, because they are large. Add the extra `models`
+(about 1 GB on disk, more on Linux) and download the style model (282 MB):
+
+```sh
+uv tool install --python 3.11 'tonable[models] @ <wheel-URL>'
+tonable models
+```
+
+From a checkout: `uv sync --extra models`, then `uv run tonable models`. In a client
+configuration, put `tonable[models] @ <wheel-URL>` after `--from`.
+
+- `study` with `separate: "true"` splits the track with
+  [Demucs](https://github.com/adefossez/demucs) and adds `parts`: the bass line as notes
+  per sixteenth, the pattern of kick, clap and hats, and buzz. It takes about a minute
+  for a short track on four processor cores. The first use downloads 80 MB. The split audio
+  is deleted; the numbers stay in `~/.tonable/studies`. A rumble under a techno kick is
+  often split badly; then `bass_line` has no line and a low `follow`.
+- With `reference`, `style` tells how close the two tracks are: about 0.8 and more is the
+  same style, below 0.65 another one. It hears genre and kind of sound, not quality.
+
+The author of Demucs does not name a license for its weights, so check that before
+commercial use. On Macs with an Intel processor only `style` works.
 
 ## Interface, grooves and the long tail
 
