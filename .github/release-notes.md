@@ -1,12 +1,22 @@
 Tonable connects a local MCP client to Ableton Live 12.4+ through 35 tools.
 
-Fixed in 0.7.3: `listen` records from the bar you ask for.
+New in 0.8.0: Tonable hears more in a reference track and in its own drafts.
 
-- In 0.7.1 and older, `listen` `start` with `from_bar` recorded from bar 1 in real Live, but
-  the report named the asked bar. If you measured a part of the Arrangement this way,
-  measure it again. In 0.7.2 it stopped with the error `wrong_place`.
-- Now playback starts one bar earlier and the recording begins on the asked bar. This was
-  checked in real Live with a recording from bar 9.
+- `listen` `study` also measures how hard the kick hits, how strongly each drop enters, the
+  longest stretch without a change, and whether bars are copies of each other.
+- `taste` can keep a number of the draft with a complaint. For each new draft, `study`
+  then says if that complaint is fixed or back.
+- `listen` `start` with `tracks` records single tracks next to the Main output, to find the
+  one that buzzes or is too loud.
+- Optional extra `models`, about 1 GB: `study` with `separate` splits a track and gives the
+  bass line, the drum pattern and buzz; with `reference` it tells how close the styles
+  are. See [the tools page](https://github.com/iamursky/tonable/blob/main/docs/tools.md#optional-parts-and-style).
+  The normal install stays small. The author of Demucs names no license for its weights;
+  they are not included.
+- `update_track` `input` accepts another track by its address, such as `t3`.
+
+The new numbers were checked against one listener's words about 26 drafts. They are hints
+where to listen, not verdicts. Recording single tracks was checked in real Live 12.4.17.
 
 **Update both parts.** The Remote Script must have the same version as the package: after
 you install the new package, run `tonable install --replace` and restart Live. Coming from

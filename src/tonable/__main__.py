@@ -16,6 +16,9 @@ def main(argv=None) -> int:
     commands = parser.add_subparsers(dest="command")
     commands.add_parser("serve", help="Run the MCP server on stdio (also the default)")
     commands.add_parser("libraries", help="List existing User Library candidates")
+    commands.add_parser(
+        "models", help="Download the optional sound model and show what is installed"
+    )
     for name in ("install", "uninstall", "doctor"):
         command = commands.add_parser(name)
         command.add_argument(
@@ -53,6 +56,8 @@ def main(argv=None) -> int:
             if not candidates:
                 print("No existing User Library found; use --user-library PATH.")
             return 0
+        if args.command == "models":
+            return cli.models()
         if args.command == "doctor":
             return cli.doctor(library=args.user_library)
         library = cli.select_library(args.user_library, yes=args.yes or args.dry_run)

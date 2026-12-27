@@ -8,17 +8,23 @@ part of the track, its loudest long section, because that is what people compare
 
 import concurrent.futures
 import contextlib
+import hashlib
+import json
 import math
 import os
 import shutil
 import subprocess
 import tempfile
+from pathlib import Path
 
 import numpy as np
 
-from tonable import audio
+from tonable import audio, separate, stems, style
 from tonable.audio import AudioError
 
+# What the slow split into parts gave, next to the taste profile. Numbers only.
+FOLDER = Path("~/.tonable/studies").expanduser()
+PARTS_FORMAT = 2  # raise it when the numbers in these files change
 MAX_SECONDS = 900
 KEPT = 16  # profiles in memory
 DECODE_TIMEOUT = 120
@@ -32,6 +38,11 @@ MIN_BARS = 4  # the shortest section
 SECTION_COST = 90.0  # higher: fewer, longer sections
 FLOOR = -30.0  # dB; quieter than this counts as absent
 LISTED = 12  # differences are few on purpose: fix the largest first
+PICTURE = 2  # every n-th quick frame also keeps its fine bands and its spectrum
+PUNCH = (50, 1500)  # Hz, where hits have their weight
+NEAR = 17  # frames or bins: what lasts longer than this one way is not a hit
+SAME = 2.0  # dB; blocks of 4 bars that differ less sound like the same block
+RISE = 8.0  # dB the low end grows by when a drop begins
 
 # Layers for rhythm. The low one needs a longer window than the others.
 LAYERS = {
@@ -89,23 +100,25 @@ _workers = concurrent.futures.ThreadPoolExecutor(2, "tonable-study")
 _profiles = {}  # what was asked -> future; a reference is asked for many times
 
 
-def begin(path, tempo=None):
+def begin(path, tempo=None, split=False):
     """`study` in the background, as a future. The same file is studied once."""
     path = os.path.abspath(os.path.expanduser(path))
     try:
         stat = os.stat(path)
     except (OSError, ValueError) as err:
         raise AudioError(f"cannot read the audio file: {err}") from None
-    key = (path, tempo, stat.st_mtime_ns, stat.st_size)
+    key = (path, tempo, split, stat.st_mtime_ns, stat.st_size)
     if key not in _profiles:
         while len(_profiles) >= KEPT:
             _profiles.pop(next(iter(_profiles)))
-        _profiles[key] = _workers.submit(study, path, tempo)
+        _profiles[key] = _workers.submit(study, path, tempo, split)
     return _profiles[key]
 
 
-def study(path, tempo=None):
-    """The profile of one audio file. `tempo` replaces the estimate."""
+def study(path, tempo=None, split=False):
+    """The profile of one audio file. `tempo` replaces the estimate; `split` also
+    studies drums, bass and the rest one by one. Names that start with an underscore
+    are for this module, not for the reader."""
     with _uncompressed(path) as ready:
         try:
             with open(ready, "rb") as file:
@@ -119,9 +132,90 @@ def study(path, tempo=None):
         except OSError as err:
             raise AudioError(f"cannot read the audio file: {err}") from None
         whole = audio.measure(ready)
-    if whole["loudness_lufs"] is None:
-        raise AudioError("the file is silent")
-    return _profile(quick, slow, whole, tempo)
+        if whole["loudness_lufs"] is None:
+            raise AudioError("the file is silent")
+        out = _profile(quick, slow, whole, tempo)
+        if style.available():
+            with open(ready, "rb") as file:
+                out["_style"] = _fingerprint(audio.Source(file), out)
+        if split:
+            out["parts"] = _split(ready, out.get("_grid"))
+    return out
+
+
+def _fingerprint(source, profile):
+    grid = profile.get("_grid")
+    first, last = 0.0, source.length / source.rate
+    if grid:
+        first = grid["begin"]
+        last = first + grid["count"] * grid["bar"]
+    try:
+        return style.fingerprint(source, first, last)
+    except Exception:  # an optional hint must not spoil the study
+        return None
+
+
+# --- parts -------------------------------------------------------------------
+
+
+def _split(path, grid):
+    """What drums, bass and the rest tell one by one. Splitting takes minutes, so the
+    answer is kept on disk; the split audio itself is deleted."""
+    with open(path, "rb") as file:
+        digest = hashlib.file_digest(file, "sha256")
+    digest.update(json.dumps([PARTS_FORMAT, grid]).encode())
+    kept = FOLDER / f"{digest.hexdigest()[:32]}.json"
+    with contextlib.suppress(OSError, ValueError):
+        return json.loads(kept.read_text(encoding="utf-8"))
+    with tempfile.TemporaryDirectory(prefix="tonable-") as folder:
+        out = _study_parts(separate.split(path, folder), path, grid)
+    with contextlib.suppress(OSError):  # it is only saved time
+        FOLDER.mkdir(mode=0o700, parents=True, exist_ok=True)
+        kept.write_text(json.dumps(out), encoding="utf-8")
+    return out
+
+
+def _study_parts(files, path, grid):
+    def samples(name):
+        with open(name, "rb") as file:
+            source = audio.Source(file)
+            return source.read(0, source.length).mean(axis=0), source.rate
+
+    whole, rate = samples(path)
+    bass, part_rate = samples(files["bass"])
+    if part_rate != rate:
+        whole = np.interp(
+            np.arange(len(bass)) / part_rate, np.arange(len(whole)) / rate, whole
+        )
+    rest = bass + samples(files["other"])[0]
+    out = buzz_report(stems.buzz(rest, whole, part_rate))
+    if not grid:
+        return out
+    begin, bar, count = grid["begin"], grid["bar"], grid["count"]
+    out["bass_line"] = stems.bass_line(bass, part_rate, begin, bar, count)
+    with open(files["drums"], "rb") as file:
+        quick = _quick(audio.Source(file))
+    out["drums"] = {}
+    for name, drum in ((LOW, "kick"), (HIGH_MID, "clap_snare"), (HIGH, "hats")):
+        out["drums"][drum] = _pattern(
+            _loud_hits(quick["layers"][name], quick["rate"], begin, bar, count), count
+        )
+    return out
+
+
+def buzz_report(found, clock=None):
+    """The worst place of stems.buzz, and a hint if it is as strong as what was heard
+    as a fault."""
+    if not found:
+        return {"buzz_db": None}
+    second, value = max(found, key=lambda entry: entry[1])
+    out = {"buzz_db": value, "buzz_at": (clock or _clock)(second)}
+    if value >= stems.BUZZ_LIMIT:
+        out["buzz_hint"] = (
+            "a flutter in the bass or low mids stands out here; listen for a farting "
+            "or rattling sound. A bass playing alone can also cause this number"
+        )
+    return out
 
 
 # --- spectra -----------------------------------------------------------------
@@ -153,16 +247,42 @@ def _band(freqs, low, high):
 def _quick(source):
     """Energy of every layer, HOP seconds apart: enough detail for timing."""
     hop = round(source.rate * HOP)
-    layers = {}
+    layers, fine, picture = {}, [], []
     for size, names in (
         (_size(source.rate, 0.046), [LOW]),
         (_size(source.rate, 0.023), [MID, HIGH_MID, HIGH]),
     ):
         freqs = np.fft.rfftfreq(size, 1 / source.rate)
         masks = np.array([_band(freqs, *LAYERS[name]) for name in names], float)
-        rows = [power @ masks.T for power in _frames(source, size, hop)]
+        rows = []
+        for power in _frames(source, size, hop):
+            rows.append(power @ masks.T)
+            if LOW in names:
+                some = power[::PICTURE]
+                fine.append(some @ _fine_bands(freqs).T)
+                # A few bins more than PUNCH: the edges need neighbors.
+                top = np.searchsorted(freqs, PUNCH[1]) + NEAR
+                picture.append(some[:, :top].astype(np.float32))
         layers |= zip(names, np.concatenate(rows).T, strict=True)
-    return {"rate": source.rate / hop, "layers": layers}
+    return {
+        "rate": source.rate / hop,
+        "layers": layers,
+        "fine": np.concatenate(fine),
+        "picture": np.concatenate(picture),
+        "width": source.rate / _size(source.rate, 0.046),  # Hz per bin
+    }
+
+
+def _fine_bands(freqs):
+    """Masks of 40 bands of equal musical width from 40 Hz to 16 kHz."""
+    edges = np.geomspace(40, 16000, 41)
+    masks = np.array(
+        [_band(freqs, a, b) for a, b in zip(edges[:-1], edges[1:], strict=True)], float
+    )
+    for row, middle in zip(masks, np.sqrt(edges[:-1] * edges[1:]), strict=True):
+        if not row.any():  # low bands are narrower than the bins
+            row[np.abs(freqs - middle).argmin()] = 1
+    return masks
 
 
 def _slow(source):
@@ -367,6 +487,81 @@ def _sections(levels):
     return out[::-1]
 
 
+def _full(parts, by_bar):
+    """The sections where the low end plays and the layers together are near the top.
+    Loudness alone does not tell: a kick under a limiter is as loud as a drop."""
+    levels = np.array([by_bar[:, first:end].mean(axis=1) for first, end in parts])
+    together = levels.mean(axis=1)
+    lows = levels[:, list(LAYERS).index(LOW)]
+    best = together[lows >= -4].max() if (lows >= -4).any() else together.max()
+    full = [
+        part
+        for part, low, level in zip(parts, lows, together, strict=True)
+        if level >= best - 2 and (low >= -4 or level == best)
+    ]
+    return full or [parts[int(together.argmax())]]
+
+
+def _drops(parts, full, low, fine, rate, start, beat):
+    """Where the low end comes back into a full section, and how much louder its first
+    8 beats are than the beat before: silence there makes the entry hit."""
+    power, out = fine.sum(axis=1), []
+    for index, (first, end) in enumerate(parts):
+        if not index or (first, end) not in full:
+            continue
+        # Sections are found by whole bars; a fill can move the entry a few bars.
+        near = range(max(4, first * 4 - 8), min(len(low) - 8, first * 4 + 17))
+        if not near:
+            continue
+        rise = [low[at : at + 4].mean() - low[at - 4 : at].mean() for at in near]
+        at = near[int(np.argmax(rise))]
+        before, after = (
+            _per_slot(power, rate, start + a * beat, n * beat, 1)[0]
+            for a, n in ((at - 1, 0.95), (at, 8))
+        )
+        lift = round(float(_decibels(after, max(before, after / 1e4))), 1)
+        # At least two of: the low end returns, the section before was thinner, the
+        # entry is louder than what comes just before it.
+        signs = (max(rise) >= RISE, parts[index - 1] not in full, lift >= 3)
+        if sum(map(bool, signs)) >= 2:
+            place = {"at": _clock(start + at * beat), "bar": at // 4 + 1}
+            out.append(place | {"lift_db": lift})
+    return out
+
+
+def _change(fine, rate, start, bar, bars, full):
+    """How much the music changes from bar to bar and from block to block."""
+    cells = np.array(
+        [_per_slot(row, rate, start, bar / SLOTS, bars * SLOTS) for row in fine.T]
+    )
+    tops = np.percentile(cells, 95, axis=1, keepdims=True)
+    cells = _decibels(cells + 1e-4 * tops + 1e-15).reshape(len(cells), bars, SLOTS)
+
+    def apart(a, b):
+        return float(np.abs(a - b).mean())
+
+    # Each full bar against the most similar of the 8 bars before it.
+    nearest = [
+        min(apart(cells[:, i], cells[:, j]) for j in range(max(0, i - 8), i))
+        for first, end in full
+        for i in range(max(1, first), end)
+    ]
+    blocks = [cells[:, i : i + 4].mean(axis=1) for i in range(0, bars - 3, 4)]
+    best, run = (0, 1), 0
+    for i, block in enumerate(blocks[1:], 1):
+        run = run if apart(block, blocks[i - 1]) < SAME else i
+        best = max(best, (i - run + 1, -run))
+    count, first = best[0], -best[1]
+    if count < 2:
+        count = first = 0
+    return {
+        # Below about 0.5 the bars are copies; the ear needs small changes.
+        "bar_to_bar_db": round(float(np.median(nearest)), 1) if nearest else None,
+        "longest_same_bars": count * 4,
+        "same_from": _clock(start + first * 4 * bar) if count else None,
+    }
+
+
 def _main(sections, loudness):
     """The loudest section, where a longer one wins over a slightly louder one."""
 
@@ -405,6 +600,27 @@ def _hits(onsets, rate, start, bar, bars):
             if slot not in out or part[i] > out[slot][0]:
                 out[slot] = (part[i], time - slot * step)
     return [(s // SLOTS, s % SLOTS, late) for s, (_, late) in sorted(out.items())]
+
+
+def _loud_hits(energy, rate, start, bar, bars):
+    """Like _hits, but only what is at least half as strong as the strong hits. In a
+    split drum part the soft ones are mostly tails and leftovers of other parts."""
+    lag = max(1, round(0.02 * rate))
+    level = np.sqrt(energy)
+    rise = np.maximum(0, level[lag:] - level[:-lag])
+    reach = round(0.03 * rate)
+    places = (start + np.arange(bars * SLOTS) * bar / SLOTS) * rate - lag / 2
+    strength = np.array(
+        [
+            rise[max(0, at - reach) : max(0, at + reach + 1)].max(initial=0)
+            for at in np.round(places).astype(int)
+        ]
+    )
+    strong = 0.5 * np.percentile(strength, 95)
+    return [
+        (int(i) // SLOTS, int(i) % SLOTS, 0.0)
+        for i in np.flatnonzero((strength > strong) & (strength > 0))
+    ]
 
 
 def _pattern(hits, bars):
@@ -447,6 +663,28 @@ def _per_slot(energy, rate, start, step, count):
     edges = np.round((start + step * np.arange(count + 1)) * rate).astype(int)
     edges = edges.clip(0, len(energy))
     return (sums[edges[1:]] - sums[edges[:-1]]) / np.maximum(1, np.diff(edges))
+
+
+def _punch(picture, width):
+    """dB: how much of the sound at 50-1500 Hz is hits. A hit is short and wide, a note
+    is long and narrow, so each bin is compared with its neighbors in time and pitch."""
+    if len(picture) < NEAR:
+        return None
+    size = np.sqrt(picture)
+    around = [(NEAR // 2, NEAR // 2), (0, 0)]
+    windows = np.lib.stride_tricks.sliding_window_view
+
+    def median(padding, axis):
+        wide = np.pad(size, padding, mode="symmetric")
+        return np.median(windows(wide, NEAR, axis=axis), axis=-1)
+
+    notes, hits = median(around, 0), median(around[::-1], 1)
+    share = hits**2 / (hits**2 + notes**2 + 1e-20)
+    inside = _band(np.arange(size.shape[1]) * width, *PUNCH)
+    whole = float(picture[:, inside].sum())
+    if whole <= 0:
+        return None
+    return round(float(_decibels((picture * share)[:, inside].sum(), whole)), 1)
 
 
 # --- key ---------------------------------------------------------------------
@@ -598,7 +836,13 @@ def _profile(quick, slow, whole, tempo):
     loud = _per_slot(slow["energy"], slow["rate"], start, bar, bars)
     loudness = audio._lufs(loud)
     parts = _sections(by_bar)
-    out["form"] = _form(parts, loudness, bar)
+    full = _full(parts, by_bar)
+    fine, fine_rate = quick["fine"], rate / PICTURE
+    out["form"] = _form(parts, full, loudness, bar)
+    lows = _per_slot(layers[LOW], rate, start, beat, bars * 4)
+    lows = np.maximum(_decibels(lows, np.percentile(lows, 95)), FLOOR)
+    out["form"]["drops"] = _drops(parts, full, lows, fine, fine_rate, start, beat)
+    out["change"] = _change(fine, fine_rate, start, bar, bars, full)
     out["sections"] = [
         _section(first, end, start, bar, by_bar, loud, onsets[LOW], rate)
         for first, end in parts
@@ -608,6 +852,11 @@ def _profile(quick, slow, whole, tempo):
     out["studied"] = {"from_bar": first + 1, "bars": count, "at": _clock(begin)}
     if count < 8:
         out["unsure"].append("groove: read from fewer than 8 bars")
+    out["_grid"] = {
+        "begin": round(float(begin), 4),
+        "bar": round(float(bar), 5),
+        "count": count,
+    }
     out |= _groove(layers, onsets, rate, begin, bar, count)
     if out["low_end_16ths_db"][0] <= -8:
         out["unsure"].append(
@@ -618,6 +867,8 @@ def _profile(quick, slow, whole, tempo):
         out["unsure"].append(
             "low hits: the low end hardly ever stops, so its pulsing can count as hits"
         )
+    frames = [max(0, round(t * fine_rate)) for t in (begin, begin + count * bar)]
+    out["punch_db"] = _punch(quick["picture"][slice(*frames)], quick["width"])
     frames = [round(t * slow["rate"]) for t in (begin, begin + count * bar)]
     out |= _sound(slow, *frames)
     out["low_notes_by_beat"] = _by_beat(slow, frames, begin, beat)
@@ -648,11 +899,10 @@ def _section(first, end, start, bar, by_bar, loud, low_onsets, rate):
     }
 
 
-def _form(parts, loudness, bar):
+def _form(parts, full, loudness, bar):
     """How the energy is spread over time."""
     levels = [float(loudness[first:end].mean()) for first, end in parts]
     top = max(levels)
-    full = [part for part, level in zip(parts, levels, strict=True) if level > top - 2]
     inside = [
         level
         for (first, _), level in zip(parts, levels, strict=True)
@@ -801,6 +1051,16 @@ def compare(yours, reference):
                 "spread parts here: pan layers, stereo reverb or delay, Utility width",
                 "bring the main part here back to the center",
             )
+    mine, theirs = ((p.get("parts") or {}).get("buzz_db") for p in (yours, reference))
+    if mine is not None and theirs is not None and mine > theirs:
+        add(
+            "buzz in the bass and low mids, dB against the mix there",
+            mine,
+            theirs,
+            3,
+            "",
+            "less drive on the bass, a more open filter; listen at buzz_at",
+        )
     if "groove" not in yours or "groove" not in reference:
         return _largest(found)
 
@@ -859,6 +1119,43 @@ def compare(yours, reference):
             "more of it on the offbeat",
             "duck the mid less, or put more of it on the beat",
         )
+    add(
+        "punch: share of hits in 50-1500 Hz, dB",
+        yours["punch_db"],
+        reference["punch_db"],
+        1.0,
+        "shorter bass and stabs around the kick, deeper sidechain, less limiting, a "
+        "kick with a clearer attack",
+        "it hits harder than the reference; keep it if the user likes that",
+    )
+    add(
+        "difference between neighboring bars, dB",
+        yours["change"]["bar_to_bar_db"],
+        reference["change"]["bar_to_bar_db"],
+        0.6,
+        "bars are close to copies: vary velocity, filter, hits and fills",
+        "fewer changes from bar to bar; let the loop settle",
+    )
+    add(
+        "longest stretch without a change, bars",
+        yours["change"]["longest_same_bars"],
+        reference["change"]["longest_same_bars"],
+        8,
+        "the reference stays on one loop longer; keep yours unless it feels busy",
+        "add, remove or change a part at least every 8-16 bars; see change, same_from",
+    )
+    lifts = [
+        min((d["lift_db"] for d in p["form"]["drops"]), default=None)
+        for p in (yours, reference)
+    ]
+    add(
+        "weakest drop entry: first 8 beats against the beat before, dB",
+        *lifts,
+        3,
+        "leave the last beat before the drop almost empty and bring kick and bass in "
+        "together",
+        "the gap before the drop can be smaller",
+    )
     form, other = yours["form"], reference["form"]
     add(
         "seconds to the first full section",
