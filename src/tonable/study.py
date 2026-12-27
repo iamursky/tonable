@@ -24,7 +24,7 @@ from tonable.audio import AudioError
 
 # What the slow split into parts gave, next to the taste profile. Numbers only.
 FOLDER = Path("~/.tonable/studies").expanduser()
-PARTS_FORMAT = 2  # raise it when the numbers in these files change
+PARTS_FORMAT = 3  # raise it when the numbers in these files change
 MAX_SECONDS = 900
 KEPT = 16  # profiles in memory
 DECODE_TIMEOUT = 120
@@ -196,10 +196,13 @@ def _study_parts(files, path, grid):
     with open(files["drums"], "rb") as file:
         quick = _quick(audio.Source(file))
     out["drums"] = {}
+    strength = {
+        name: _strength(energy, quick["rate"], begin, bar, count)
+        for name, energy in quick["layers"].items()
+    }
     for name, drum in ((LOW, "kick"), (HIGH_MID, "clap_snare"), (HIGH, "hats")):
-        out["drums"][drum] = _pattern(
-            _loud_hits(quick["layers"][name], quick["rate"], begin, bar, count), count
-        )
+        clicks = strength[MID] if name == LOW else None
+        out["drums"][drum] = _pattern(_loud_hits(strength[name], clicks), count)
     return out
 
 
@@ -237,7 +240,10 @@ def _frames(source, size, hop, channels=False):
 
 
 def _size(rate, seconds):
-    return 2 ** round(math.log2(rate * seconds))
+    """Samples per window. The same time at every sample rate: a power of two would
+    make the bins of a 48 kHz file wider and its numbers not comparable with 44.1 kHz.
+    A multiple of 32 keeps the transform fast."""
+    return 32 * round(rate * seconds / 32)
 
 
 def _band(freqs, low, high):
@@ -249,8 +255,8 @@ def _quick(source):
     hop = round(source.rate * HOP)
     layers, fine, picture = {}, [], []
     for size, names in (
-        (_size(source.rate, 0.046), [LOW]),
-        (_size(source.rate, 0.023), [MID, HIGH_MID, HIGH]),
+        (_size(source.rate, 0.0464), [LOW]),
+        (_size(source.rate, 0.0232), [MID, HIGH_MID, HIGH]),
     ):
         freqs = np.fft.rfftfreq(size, 1 / source.rate)
         masks = np.array([_band(freqs, *LAYERS[name]) for name in names], float)
@@ -269,7 +275,7 @@ def _quick(source):
         "layers": layers,
         "fine": np.concatenate(fine),
         "picture": np.concatenate(picture),
-        "width": source.rate / _size(source.rate, 0.046),  # Hz per bin
+        "width": source.rate / _size(source.rate, 0.0464),  # Hz per bin
     }
 
 
@@ -287,7 +293,7 @@ def _fine_bands(freqs):
 
 def _slow(source):
     """Per long frame: loudness, band balance, sides, and the notes that sound."""
-    size = _size(source.rate, 0.19)
+    size = _size(source.rate, 0.1858)
     hop = size // 2
     freqs = np.fft.rfftfreq(size, 1 / source.rate)
     weight = np.abs(audio._k_weighting(freqs, source.rate)) ** 2
@@ -602,25 +608,31 @@ def _hits(onsets, rate, start, bar, bars):
     return [(s // SLOTS, s % SLOTS, late) for s, (_, late) in sorted(out.items())]
 
 
-def _loud_hits(energy, rate, start, bar, bars):
-    """Like _hits, but only what is at least half as strong as the strong hits. In a
-    split drum part the soft ones are mostly tails and leftovers of other parts."""
+def _strength(energy, rate, start, bar, bars):
+    """How much the sound jumps up at each sixteenth."""
     lag = max(1, round(0.02 * rate))
     level = np.sqrt(energy)
     rise = np.maximum(0, level[lag:] - level[:-lag])
     reach = round(0.03 * rate)
     places = (start + np.arange(bars * SLOTS) * bar / SLOTS) * rate - lag / 2
-    strength = np.array(
+    return np.array(
         [
             rise[max(0, at - reach) : max(0, at + reach + 1)].max(initial=0)
             for at in np.round(places).astype(int)
         ]
     )
-    strong = 0.5 * np.percentile(strength, 95)
-    return [
-        (int(i) // SLOTS, int(i) % SLOTS, 0.0)
-        for i in np.flatnonzero((strength > strong) & (strength > 0))
-    ]
+
+
+def _loud_hits(strength, clicks=None):
+    """Like _hits, but only what is at least half as strong as the strong hits. In a
+    split drum part the soft ones are mostly tails and leftovers of other parts.
+    `clicks` is the strength in a higher layer: the tail of a kick can swell right
+    after the hit, as loud as the hit itself, but it has no click."""
+    hits = (strength > 0.5 * np.percentile(strength, 95)) & (strength > 0)
+    if clicks is not None:
+        dull = clicks < 0.3 * np.percentile(clicks, 95)
+        hits[1:] &= ~(dull[1:] & hits[:-1])
+    return [(int(i) // SLOTS, int(i) % SLOTS, 0.0) for i in np.flatnonzero(hits)]
 
 
 def _pattern(hits, bars):

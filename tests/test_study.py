@@ -373,5 +373,34 @@ def test_soft_leftovers_do_not_fill_the_drum_pattern(folder):
     )
     with open(path, "rb") as file:
         quick = study._quick(audio.Source(file))
-    hits = study._loud_hits(quick["layers"][study.LOW], quick["rate"], 0.0, 1.875, 16)
+    low = study._strength(quick["layers"][study.LOW], quick["rate"], 0.0, 1.875, 16)
+    hits = study._loud_hits(low)
     assert slots(study._pattern(hits, 16)) == [0, 4, 8, 12]
+
+
+def test_the_swelling_tail_of_a_kick_is_not_a_second_kick():
+    bar = {0: (1, 1), 1: (0.9, 0.05), 6: (0.8, 0.1), 8: (1, 0.9), 9: (0.9, 0.8)}
+    low, clicks = np.zeros((2, 8, 16))
+    for slot, (body, click) in bar.items():
+        low[:, slot], clicks[:, slot] = body, click
+    hits = study._loud_hits(low.ravel(), clicks.ravel())
+    # A dull hit on its own stays, and so do two real hits in a row.
+    assert slots(study._pattern(hits, 8)) == [0, 6, 8, 9]
+
+
+def test_the_sample_rate_does_not_change_the_numbers(folder):
+    settings = {"form": [(8, "kh"), (16, "kchbm")], "bpm": 130}
+    sides = np.array(sounds.track(**settings))
+    found = []
+    for rate in (44100, 48000):
+        count = sides.shape[1] * rate // sounds.RATE
+        spectrum = np.fft.rfft(sides)
+        left, right = np.fft.irfft(spectrum, count) * count / sides.shape[1]
+        path = write_wav(folder / f"{rate}.wav", left, right, rate=rate)
+        found.append(study.study(str(path)))
+    one, other = found
+    assert one["punch_db"] == pytest.approx(other["punch_db"], abs=0.15)
+    lifts = [drop["lift_db"] for drop in one["form"]["drops"]]
+    assert lifts == pytest.approx(
+        [drop["lift_db"] for drop in other["form"]["drops"]], abs=0.3
+    )

@@ -1,16 +1,16 @@
 Tonable connects a local MCP client to Ableton Live 12.4+ through 35 tools.
 
-Fixed in 0.8.1: `transport` plays from the place you jumped to.
+Fixed in 0.8.2: two measures of `listen` with `action=study`.
 
-- In a stopped Set, after `jump`, `jump_by`, `next_locator` or `previous_locator`, `play` and
-  `continue` now start from that place. Before, they started from the start marker or from
-  the last stop. The old place may sound for a very short moment first.
-- In a `batch`, `play` after a jump gives the error `not_in_batch`: call `play` after the
-  batch.
+- `punch_db` and the drop entry no longer depend on the sample rate. A 48 kHz file had a
+  punch 0.4 to 0.7 dB higher than the same sound at 44.1 kHz.
+- With `separate`, the tail of a kick no longer counts as a second kick in the drum
+  pattern.
 
-Checked in real Live 12, except `previous_locator`, the `batch` error and a jump with the
-loop on. For the larger changes read the
-[0.8.0 notes](https://github.com/iamursky/tonable/releases/tag/v0.8.0).
+If you saved such numbers in the taste profile from 48 kHz files, measure them again.
+Tried on finished tracks and drafts, not in Live. For the larger changes read the
+[0.8.0 notes](https://github.com/iamursky/tonable/releases/tag/v0.8.0) and the
+[0.8.1 notes](https://github.com/iamursky/tonable/releases/tag/v0.8.1).
 
 **Update both parts.** The Remote Script must have the same version as the package: after
 you install the new package, run `tonable install --replace` and restart Live. Coming from

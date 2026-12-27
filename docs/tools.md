@@ -198,7 +198,8 @@ configuration, put `tonable[models] @ <wheel-URL>` after `--from`.
   for a short track on four processor cores. The first use downloads 80 MB. The split audio
   is deleted; the numbers stay in `~/.tonable/studies`. A rumble under a techno kick is
   often split badly; then `bass_line` has no line and a low `follow`. The drum pattern
-  shows only strong hits, and a kick's click can show up in the clap row.
+  shows only strong hits, and a kick's click can show up in the clap row. A low
+  swell right after a kick counts as a second kick only if it has a click of its own.
 - With `reference`, `style` tells how close the two tracks are: about 0.8 and more is the
   same style, below 0.65 another one. It hears genre and kind of sound, not quality.
 
