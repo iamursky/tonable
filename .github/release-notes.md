@@ -1,22 +1,16 @@
 Tonable connects a local MCP client to Ableton Live 12.4+ through 35 tools.
 
-New in 0.8.0: Tonable hears more in a reference track and in its own drafts.
+Fixed in 0.8.1: `transport` plays from the place you jumped to.
 
-- `listen` `study` also measures how hard the kick hits, how strongly each drop enters, the
-  longest stretch without a change, and whether bars are copies of each other.
-- `taste` can keep a number of the draft with a complaint. For each new draft, `study`
-  then says if that complaint is fixed or back.
-- `listen` `start` with `tracks` records single tracks next to the Main output, to find the
-  one that buzzes or is too loud.
-- Optional extra `models`, about 1 GB: `study` with `separate` splits a track and gives the
-  bass line, the drum pattern and buzz; with `reference` it tells how close the styles
-  are. See [the tools page](https://github.com/iamursky/tonable/blob/main/docs/tools.md#optional-parts-and-style).
-  The normal install stays small. The author of Demucs names no license for its weights;
-  they are not included.
-- `update_track` `input` accepts another track by its address, such as `t3`.
+- In a stopped Set, after `jump`, `jump_by`, `next_locator` or `previous_locator`, `play` and
+  `continue` now start from that place. Before, they started from the start marker or from
+  the last stop. The old place may sound for a very short moment first.
+- In a `batch`, `play` after a jump gives the error `not_in_batch`: call `play` after the
+  batch.
 
-The new numbers were checked against one listener's words about 26 drafts. They are hints
-where to listen, not verdicts. Recording single tracks was checked in real Live 12.4.17.
+Checked in real Live 12, except `previous_locator`, the `batch` error and a jump with the
+loop on. For the larger changes read the
+[0.8.0 notes](https://github.com/iamursky/tonable/releases/tag/v0.8.0).
 
 **Update both parts.** The Remote Script must have the same version as the package: after
 you install the new package, run `tonable install --replace` and restart Live. Coming from
