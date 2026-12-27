@@ -138,8 +138,8 @@ one, each into its own temporary track, after the track's volume and before the 
 causes a problem. The recording starts at bar 2 or later: only while Live plays do all
 clips begin together.
 
-`music_guide`, `review_music` and `listen` were tested with a fake Live API only. The
-recording of single tracks was never tried in real Live.
+The recording of single tracks was tried in Live 12.4.17: all files began on the same
+sample, and the single tracks added up to the Main recording.
 
 ### Studying a reference track
 
