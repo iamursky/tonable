@@ -87,6 +87,9 @@ what `update_clip` reported.
 - `transport`: `jump_by` (negative too), `next_locator`, `previous_locator`,
   `tap_tempo`, `capture_midi` after playing a few notes, `stop_clip`,
   `back_to_arranger` while a Session clip plays.
+- `transport` in a stopped Set: `jump` to bar 9, then `play`; stop, `jump` to bar 5,
+  then `continue`; stop, `jump` to a locator, then `play`. Each time Live must play from
+  that place. After a plain `stop`, `play` must start from the start marker.
 - `update_track`: `monitoring`, `crossfade`, `panning_mode` with `pan_left` and
   `pan_right`, `folded` on a group, `input_channel`, and `cue_volume_db` and
   `crossfader` on `m`.

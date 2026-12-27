@@ -163,6 +163,9 @@ def transport(
     tap_tempo; capture_midi (keep what was just played); trigger_session_record;
     back_to_arranger (leave Session playback); re_enable_automation after a
     parameter was moved by hand or by set_device_params.
+
+    After a jump in a stopped Set, play and continue start from that place. In a
+    batch they cannot: jump there, and call play after the batch.
     """
     return call(
         "transport",

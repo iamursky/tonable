@@ -10,6 +10,8 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "remote_script"))
 
+from test_integration import DirectBridge, run_tool  # noqa: E402
+
 import fake_live  # noqa: E402
 from Tonable import (  # noqa: E402
     arrangement,
@@ -21,6 +23,7 @@ from Tonable import (  # noqa: E402
     reading,
     song,
 )
+from tonable import server  # noqa: E402
 from Tonable.server import CommandError  # noqa: E402
 
 
@@ -787,3 +790,82 @@ def test_add_take_lane_needs_a_live_that_has_it():
     )
     out = arrangement.arrangement(s, {"action": "add_take_lane", "track": "t0"})
     assert len(out["take_lanes"]) == 2
+
+
+# --- play after a jump in a stopped Set ----------------------------------------
+
+
+@pytest.fixture
+def stopped_song(monkeypatch):
+    """Starts like real Live: play from the start marker, continue from the last
+    stop, and never from a playhead moved while stopped."""
+    s = settable_song(is_playing=False, current_song_time=20.0, started=[])
+    s.cue_points = [SimpleNamespace(name="Drop", time=48.0)]
+    s.cue_points[0].jump = lambda: setattr(s, "current_song_time", 48.0)
+    s.jump_to_next_cue = s.cue_points[0].jump
+    s.jump_by = lambda beats: setattr(
+        s, "current_song_time", s.current_song_time + beats
+    )
+
+    def start(name, place):
+        s.started.append(name)
+        s.current_song_time, s.is_playing = place, True
+
+    s.start_playing = lambda: start("play", 0.0)
+    s.continue_playing = lambda: start("continue", 20.0)
+    s.stop_playing = lambda: setattr(s, "is_playing", False)
+    monkeypatch.setattr(server, "bridge", DirectBridge(s))
+    monkeypatch.setattr(song._jumped, "places", ())
+    monkeypatch.setattr(song._jumped, "going_to", None)
+    return s
+
+
+@pytest.mark.parametrize("start", ["play", "continue"])
+@pytest.mark.parametrize(
+    "jump, place",
+    [
+        ({"action": "jump", "time_beats": "32"}, 32.0),
+        ({"action": "jump", "locator": "drop"}, 48.0),
+        ({"action": "jump_by", "time_beats": "-8"}, 12.0),
+        ({"action": "next_locator"}, 48.0),
+    ],
+)
+def test_playback_starts_where_the_jump_led(stopped_song, start, jump, place):
+    run_tool("transport", **jump)
+    out = run_tool("transport", action=start)
+    assert out["is_playing"] and out["time_beats"] == place
+    assert stopped_song.current_song_time == place
+
+
+def test_without_a_jump_playback_starts_as_live_does(stopped_song):
+    run_tool("transport", action="play")
+    assert stopped_song.current_song_time == 0.0
+    run_tool("transport", action="stop")
+    run_tool("transport", action="continue")
+    assert stopped_song.started == ["play", "continue"]
+
+
+def test_a_jump_counts_for_one_start_only(stopped_song):
+    run_tool("transport", action="jump", time_beats="32")
+    run_tool("transport", action="play")
+    run_tool("transport", action="stop")
+    run_tool("transport", action="play")
+    assert stopped_song.current_song_time == 0.0
+
+
+def test_a_jump_is_forgotten_when_the_user_moves_the_playhead(stopped_song):
+    run_tool("transport", action="jump", time_beats="32")
+    stopped_song.current_song_time = 5.0
+    run_tool("transport", action="play")
+    assert stopped_song.started == ["play"]
+
+
+def test_a_batch_does_not_play_from_the_wrong_place(stopped_song):
+    actions = [
+        {"command": "transport", "params": {"action": "jump", "time_beats": 32}},
+        {"command": "transport", "params": {"action": "play"}},
+    ]
+    out = run_tool("batch", actions=actions)
+    assert out["results"][1]["code"] == "not_in_batch" and not stopped_song.started
+    run_tool("transport", action="play")
+    assert stopped_song.current_song_time == 32.0

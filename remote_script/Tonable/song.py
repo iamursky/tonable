@@ -156,6 +156,59 @@ def undo(song, params):
     }
 
 
+class _jumped:
+    """Where a jump left the playhead while Live was stopped.
+
+    Seen in Live 12: play then starts from the start marker and continue from the last
+    stop, not from the playhead. So start first, and jump on the next tick.
+    """
+
+    places = ()  # beats the jump may have led to; empty: no jump since the last start
+    going_to = None  # playback was started for a jump to here
+
+
+JUMPS = ("jump", "jump_by", "next_locator", "previous_locator")
+
+
+def _start(song, begin):
+    """Play or continue, from the place of the last jump if there was one."""
+    if _jumped.going_to is not None:  # the same command, sent again by the server
+        place, _jumped.going_to = _jumped.going_to, None
+        song.current_song_time = place
+        return {"time_beats": place}
+    places, _jumped.places = _jumped.places, ()
+    if not places or song.is_playing:
+        begin()
+        return {}
+    if undo_step.depth:
+        _jumped.places = places
+        raise CommandError(
+            "not_in_batch",
+            "playing from the place of a jump takes two ticks in Live: call transport "
+            "after the batch",
+        )
+    now = song.current_song_time
+    if not any(abs(now - place) < 1e-3 for place in places):
+        begin()  # somebody moved the playhead since
+        return {}
+    song.continue_playing()
+    _jumped.going_to = now
+    raise CommandError("retry", "the playhead moves on the next tick; send again")
+
+
+def _places(song, params):
+    """Where this jump can lead while Live is stopped."""
+    action = params["action"]
+    if song.is_playing:
+        return ()
+    if action == "jump_by":
+        beats = _number(_need(params, "time_beats"), "time_beats")
+        return (max(0.0, song.current_song_time + beats),)
+    if action == "jump" and not _given(params, "locator"):
+        return (_number(_need(params, "time_beats"), "time_beats"),)
+    return tuple(cue.time for cue in getattr(song, "cue_points", ()))
+
+
 def transport(song, params):
     action = params.get("action")
     if action not in TRANSPORT_ACTIONS:
@@ -163,12 +216,18 @@ def transport(song, params):
             "bad_params", "action must be one of: " + ", ".join(TRANSPORT_ACTIONS)
         )
     out = {"done": action}
+    if action not in ("play", "continue"):
+        _jumped.going_to = None
+    if action in JUMPS:
+        places = _places(song, params)
+    elif action in ("stop", "fire_clip", "fire_scene", "play_selection"):
+        _jumped.places = ()
     if action == "play":
-        song.start_playing()
+        out.update(_start(song, song.start_playing))
     elif action == "stop":
         song.stop_playing()
     elif action == "continue":
-        song.continue_playing()
+        out.update(_start(song, song.continue_playing))
     elif action == "stop_all_clips":
         song.stop_all_clips()
     elif action == "re_enable_automation":
@@ -218,6 +277,8 @@ def transport(song, params):
         _call(song, "trigger_session_record")
     elif action == "back_to_arranger":
         song.back_to_arranger = False
+    if action in JUMPS:
+        _jumped.places = places
     out["is_playing"] = bool(song.is_playing)
     return out
 
