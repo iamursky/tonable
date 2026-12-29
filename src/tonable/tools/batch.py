@@ -20,6 +20,7 @@ LONG = {"find_in_library", "load_device", "app"}
 # They add no undo step in Live. taste writes only its own file.
 NO_UNDO = {
     "live_status",
+    "choose_sound",
     "music_guide",
     "review_music",
     "inspect_preset_file",

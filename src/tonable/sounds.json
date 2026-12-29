@@ -1,0 +1,2006 @@
+{
+ "source": "Facts about the libraries: product pages of native-instruments.com and ableton.com (2026-12), told in our own words. Genres and wanted words are choices made for Tonable.",
+ "roles": {
+  "sub": "\\bsubs?\\b|808",
+  "synth": "^synths?$|\\bsynthy\\b|^synth misc|^vintage$|library 2 (vintage|synth)|\\bsynths?\\)$",
+  "bass": "\\bbass\\b|basslines?|bass synth|low end",
+  "lead": "\\bleads?\\b|\\bhook\\b",
+  "pluck": "\\bplucks?\\b(?!ed)",
+  "pad": "\\bpads?\\b",
+  "texture": "soundscapes?|atmospher\\w*|textures?|ambience|\\batonal\\b|into the void|echoes|supernatural",
+  "chord": "\\bchords?\\b|\\bstabs?\\b",
+  "piano": "grand piano|upright piano|una corda|\\bclaire\\b|the gentleman|the grandeur|alicias keys|crosstalk piano|noire",
+  "electric piano": "electric piano|electric keys|digital piano|clavinet|mark i\\b",
+  "organ": "\\borgans?\\b(?!ic)",
+  "keys": "\\bkeys\\b(?! duo)|celesta|harpsichords?|toy piano|other piano",
+  "guitar": "guitars?\\b|electric (sunburst|vintage|neon)|(picked|strummed) acoustic|ukulele|charango",
+  "plucked": "plucked( strings)?|\\bharp\\b|koto|sitar|\\boud\\b|yangqin",
+  "strings": "\\bstrings?\\b(?<!plucked strings)|bowed|violins?|violas?|cell[io]s?|double bass",
+  "brass": "\\bbrass\\b|trumpet|trombone|horns?\\b|tuba|\\bvalves\\b",
+  "woodwind": "woodwinds?|\\bflutes?\\b|reed|saxophone|clarinet|oboe|bassoon",
+  "voice": "\\bvocals?\\b|voices?|choir|sopranos?|\\baltos?\\b|tenors? essential|omnia|vox\\b|riff & run",
+  "bell": "mallets?|bells?|glockenspiel|marimba|vibraphone|xylophone|chime",
+  "drums": "\\bdrums?\\b|\\bkits?\\b|garage kit|breaks",
+  "percussion": "percussion|\\bperc\\b|percussive|timpani|conga|bongo|tabla|shaker|gong",
+  "sequence": "sequence[sd]?\\b|sequences|\\barps?\\b|\\bpulses\\b|motions?\\b|rhythmic|mallet flux|basslines|patterns?|loops?\\b",
+  "riser": "sweeps?|swells?|risers?|lifters?|transition|reverse|swooshes",
+  "impact": "impacts?|\\bhits?\\b|strike",
+  "fx": "\\bfx\\b|\\bsfx\\b|sound effects?|effects?\\b|glitch|noise"
+ },
+ "mode_roles": {
+  "Sub": "sub",
+  "Riser": "riser",
+  "Stabs & Hits": "chord",
+  "Chord": "chord",
+  "Arpeggiated": "sequence",
+  "Plucks": "pluck",
+  "Pads": "pad",
+  "Vocal": "voice"
+ },
+ "words": {
+  "dark": "dark|soundscapes / gloomy",
+  "bright": "bright",
+  "deep": "deep|sub",
+  "airy": "airy",
+  "clean": "clean",
+  "dirty": "dirty|distorted",
+  "distorted": "distorted|distortion.*",
+  "lo-fi": "lo-fi|vinyl",
+  "analog": "analog|synth lead / classic (mono|poly)",
+  "digital": "digital|additive|fm",
+  "synthetic": "synthetic|synth",
+  "acoustic": "acoustic( kit)?",
+  "electric": "electric",
+  "human": "human|vocal",
+  "metallic": "metallic",
+  "percussive": "percussive",
+  "evolving": "evolving",
+  "huge": "huge|sound effects / big & bad",
+  "filtered": "filtered",
+  "granular": "granular",
+  "wet": "wet|long release",
+  "dry": "dry",
+  "layered": "layered",
+  "soft": "synth lead / soft|slow attack",
+  "gloomy": "soundscapes / gloomy",
+  "heavenly": "soundscapes / heavenly",
+  "peaceful": "soundscapes / peaceful",
+  "hypnotic": "soundscapes / hypnotizing",
+  "tense": "soundscapes / (insanity|destructive)"
+ },
+ "genres": {
+  "house": [
+   "deep",
+   "analog",
+   "warm",
+   "bright",
+   "clean"
+  ],
+  "disco": [
+   "analog",
+   "bright",
+   "clean"
+  ],
+  "techno": [
+   "dark",
+   "distorted",
+   "hypnotic",
+   "analog",
+   "metallic"
+  ],
+  "trance": [
+   "bright",
+   "huge",
+   "airy",
+   "synthetic"
+  ],
+  "uk garage": [
+   "deep",
+   "clean",
+   "digital"
+  ],
+  "drum and bass": [
+   "dark",
+   "deep",
+   "distorted",
+   "evolving"
+  ],
+  "dubstep": [
+   "dark",
+   "distorted",
+   "deep",
+   "metallic"
+  ],
+  "hyperpop": [
+   "bright",
+   "distorted",
+   "digital",
+   "synthetic"
+  ],
+  "trap": [
+   "dark",
+   "deep",
+   "airy",
+   "metallic"
+  ],
+  "drill": [
+   "dark",
+   "deep",
+   "gloomy"
+  ],
+  "hip-hop": [
+   "lo-fi",
+   "dirty",
+   "analog"
+  ],
+  "lo-fi": [
+   "lo-fi",
+   "soft",
+   "warm",
+   "filtered"
+  ],
+  "r&b": [
+   "soft",
+   "warm",
+   "airy",
+   "clean"
+  ],
+  "soul": [
+   "warm",
+   "electric",
+   "analog",
+   "acoustic"
+  ],
+  "pop": [
+   "bright",
+   "clean",
+   "airy"
+  ],
+  "synthwave": [
+   "analog",
+   "bright",
+   "wet",
+   "huge"
+  ],
+  "ambient": [
+   "evolving",
+   "soft",
+   "wet",
+   "airy",
+   "peaceful"
+  ],
+  "cinematic": [
+   "evolving",
+   "huge",
+   "deep",
+   "layered"
+  ],
+  "horror": [
+   "dark",
+   "tense",
+   "gloomy",
+   "metallic"
+  ],
+  "rock": [
+   "electric",
+   "distorted",
+   "acoustic"
+  ],
+  "jazz": [
+   "acoustic",
+   "warm",
+   "clean"
+  ],
+  "classical": [
+   "acoustic",
+   "clean"
+  ],
+  "latin": [
+   "acoustic",
+   "percussive"
+  ],
+  "african": [
+   "acoustic",
+   "percussive"
+  ],
+  "asian": [
+   "acoustic",
+   "airy"
+  ],
+  "folk": [
+   "acoustic",
+   "clean",
+   "warm"
+  ]
+ },
+ "live_roles": {
+  "808 Bass": "sub",
+  "Bass": "bass",
+  "Synth Bass": "bass",
+  "Upright Bass": "bass",
+  "Electric Bass": "bass",
+  "Acoustic Bass": "bass",
+  "Lead": "lead",
+  "Pad": "pad",
+  "Synth Keys": "keys",
+  "Misc Keys": "keys",
+  "Clav": "electric piano",
+  "Electric Piano": "electric piano",
+  "Organ": "organ",
+  "Piano": "piano",
+  "Synth Plucked": "pluck",
+  "Misc Plucked": "plucked",
+  "Harp": "plucked",
+  "Sitar": "plucked",
+  "Electric Guitar": "guitar",
+  "Acoustic Guitar": "guitar",
+  "Classical Guitar": "guitar",
+  "Atmosphere": "texture",
+  "Field & Foley": "texture",
+  "Sound FX": "fx",
+  "Noise": "fx",
+  "Sweep": "riser",
+  "Impact": "impact",
+  "Drum Loop": "drums",
+  "Percussion Kit": "percussion",
+  "Timpani": "percussion",
+  "Synth Mallets": "bell",
+  "Bell Chromatic": "bell",
+  "Misc Mallets": "bell",
+  "Vibraphone": "bell",
+  "Marimba": "bell",
+  "Xylophone": "bell",
+  "Glockenspiel": "bell",
+  "Mallets": "bell",
+  "Synth Brass": "brass",
+  "Brass Ensemble": "brass",
+  "Trombone": "brass",
+  "Trumpet": "brass",
+  "French Horn": "brass",
+  "Tuba": "brass",
+  "Misc Brass": "brass",
+  "Flute": "woodwind",
+  "Misc Woodwind": "woodwind",
+  "Clarinet": "woodwind",
+  "Synth Woodwind": "woodwind",
+  "Bassoon": "woodwind",
+  "Oboe": "woodwind",
+  "Woodwind Ensemble": "woodwind",
+  "English Horn": "woodwind",
+  "Sax": "woodwind",
+  "Synth Strings": "strings",
+  "String Ensemble": "strings",
+  "Cello": "strings",
+  "Violin": "strings",
+  "Viola": "strings",
+  "Double Bass": "strings",
+  "Misc Strings": "strings",
+  "Solo Voice": "voice",
+  "Synth Voice": "voice",
+  "Choir": "voice",
+  "Hybrid Kit": "drums",
+  "Acoustic Kit": "drums",
+  "Drum Machine Kit": "drums",
+  "Synth Kit": "drums",
+  "Selector Kit": "drums",
+  "Orchestral Kit": "drums",
+  "Rhythmic": "sequence",
+  "Arpeggiated": "sequence",
+  "Chord": "chord",
+  "Stab": "chord",
+  "Sub": "sub"
+ },
+ "live_words": {
+  "Dark": [
+   "dark"
+  ],
+  "Bright": [
+   "bright"
+  ],
+  "Sub": [
+   "deep"
+  ],
+  "Clean": [
+   "clean"
+  ],
+  "Distorted": [
+   "dirty",
+   "distorted"
+  ],
+  "Lofi & Vinyl": [
+   "lo-fi"
+  ],
+  "Analog": [
+   "analog"
+  ],
+  "Digital": [
+   "digital"
+  ],
+  "Synthetic": [
+   "synthetic"
+  ],
+  "Acoustic": [
+   "acoustic"
+  ],
+  "Inharmonic": [
+   "metallic"
+  ],
+  "Percussive": [
+   "percussive"
+  ],
+  "Evolving": [
+   "evolving"
+  ],
+  "Spacious": [
+   "wet"
+  ],
+  "Soft": [
+   "soft"
+  ],
+  "Virtual Analog": [
+   "analog"
+  ],
+  "Granular": [
+   "granular"
+  ],
+  "Solo Voice": [
+   "human"
+  ],
+  "Choir": [
+   "human"
+  ],
+  "Electric Guitar": [
+   "electric"
+  ],
+  "Electric Piano": [
+   "electric"
+  ],
+  "Electric Bass": [
+   "electric"
+  ]
+ },
+ "live_genres": {
+  "Hip Hop": "hip-hop",
+  "Trap": "trap",
+  "Drum & Bass": "drum and bass",
+  "Dubstep": "dubstep",
+  "Synthpop": "synthwave",
+  "Techno": "techno",
+  "Pop": "pop",
+  "Soul": "soul",
+  "R&B": "r&b",
+  "House": "house",
+  "Rock": "rock",
+  "Latin": "latin",
+  "Jazz": "jazz",
+  "Classical": "classical",
+  "Funk": "soul",
+  "Gospel": "soul",
+  "Indie": "rock",
+  "Garage": "uk garage"
+ },
+ "libraries": {
+  "24K Drums": {
+   "core": [
+    "hip-hop"
+   ],
+   "also": [
+    "r&b",
+    "trap"
+   ],
+   "about": "polished, hard kits of early 2000s hip-hop"
+  },
+  "24K Keys": {
+   "core": [
+    "hip-hop",
+    "r&b"
+   ],
+   "also": [
+    "trap",
+    "pop"
+   ],
+   "about": "rich pianos, synths and orchestra of early 2000s hip-hop"
+  },
+  "Alicias Electric Keys": {
+   "core": [
+    "r&b",
+    "soul"
+   ],
+   "also": [
+    "pop",
+    "hip-hop"
+   ],
+   "about": "electric grand piano with effect chains"
+  },
+  "Alicias Keys": {
+   "core": [
+    "r&b",
+    "soul"
+   ],
+   "also": [
+    "pop",
+    "jazz"
+   ],
+   "about": "intimate studio grand piano"
+  },
+  "Analog Dreams": {
+   "core": [
+    "synthwave"
+   ],
+   "also": [
+    "disco",
+    "pop",
+    "house",
+    "techno"
+   ],
+   "about": "70s and 80s analog synths through modern effects"
+  },
+  "Ashlight": {
+   "core": [
+    "cinematic",
+    "horror"
+   ],
+   "also": [
+    "ambient",
+    "techno",
+    "drum and bass"
+   ],
+   "about": "cold granular atmospheres, pulses and keys"
+  },
+  "Bazzazian Tapes": {
+   "core": [
+    "hip-hop"
+   ],
+   "also": [
+    "trap",
+    "lo-fi",
+    "drill"
+   ],
+   "about": "retro keys, synths and odd acoustic instruments through tape"
+  },
+  "Bouquet": {
+   "core": [
+    "r&b"
+   ],
+   "also": [
+    "pop",
+    "hip-hop",
+    "soul"
+   ],
+   "about": "dreamy analog synths, soft keys and organic textures"
+  },
+  "Butch Vig Drums": {
+   "core": [
+    "rock"
+   ],
+   "also": [
+    "pop",
+    "hip-hop",
+    "dubstep"
+   ],
+   "about": "heavily processed punchy rock kits"
+  },
+  "Choir - Omnia Essentials": {
+   "core": [
+    "classical",
+    "cinematic"
+   ],
+   "also": [
+    "ambient",
+    "horror"
+   ],
+   "about": "40-voice symphonic choir by section"
+  },
+  "Claire": {
+   "core": [
+    "classical",
+    "cinematic"
+   ],
+   "also": [
+    "pop",
+    "jazz",
+    "ambient"
+   ],
+   "about": "very clear 10-foot concert grand; Particles add moving clouds"
+  },
+  "Cloud Supply": {
+   "core": [
+    "trap",
+    "hip-hop"
+   ],
+   "also": [
+    "drill",
+    "r&b"
+   ],
+   "about": "hazy trap hooks, bells, plucks and pads"
+  },
+  "Crosstalk Piano": {
+   "core": [
+    "cinematic",
+    "ambient"
+   ],
+   "also": [
+    "lo-fi",
+    "pop"
+   ],
+   "about": "melancholic upright piano with felt, plucked and moving layers"
+  },
+  "Cuba": {
+   "core": [
+    "latin"
+   ],
+   "also": [
+    "disco",
+    "house",
+    "jazz"
+   ],
+   "about": "Afro-Cuban percussion and melodic ensembles"
+  },
+  "Deft Lines": {
+   "core": [
+    "drill"
+   ],
+   "also": [
+    "trap",
+    "hip-hop",
+    "uk garage"
+   ],
+   "about": "sliding subs, sad melodies, warped strings and flutes"
+  },
+  "Discoteca Drums": {
+   "core": [
+    "disco"
+   ],
+   "also": [
+    "synthwave",
+    "house"
+   ],
+   "about": "drum machine kits of 80s Italo disco"
+  },
+  "Discoteca Keys": {
+   "core": [
+    "disco"
+   ],
+   "also": [
+    "synthwave",
+    "house",
+    "pop"
+   ],
+   "about": "bouncing basses, shiny leads and arps of 80s Italo disco"
+  },
+  "Drum Lab": {
+   "core": [
+    "pop",
+    "rock"
+   ],
+   "also": [
+    "house",
+    "hip-hop",
+    "drum and bass",
+    "techno"
+   ],
+   "about": "acoustic drums layered with electronic ones"
+  },
+  "Duets": {
+   "core": [
+    "pop",
+    "r&b"
+   ],
+   "also": [
+    "hip-hop"
+   ],
+   "about": "voices layered with synths and keys, riffs and runs"
+  },
+  "Electric Keys - Diamond": {
+   "core": [
+    "soul",
+    "r&b"
+   ],
+   "also": [
+    "jazz",
+    "disco",
+    "lo-fi",
+    "pop",
+    "house"
+   ],
+   "about": "mellow to barking tine electric piano"
+  },
+  "Electric Keys - Phoenix": {
+   "core": [
+    "soul",
+    "r&b"
+   ],
+   "also": [
+    "jazz",
+    "disco",
+    "lo-fi",
+    "pop",
+    "house"
+   ],
+   "about": "bright tine electric piano"
+  },
+  "Electric Keys - Jade": {
+   "core": [
+    "soul"
+   ],
+   "also": [
+    "r&b",
+    "jazz",
+    "rock",
+    "lo-fi",
+    "hip-hop"
+   ],
+   "about": "reed electric piano with bite and growl"
+  },
+  "Electric Keys - Moonshell": {
+   "core": [
+    "soul"
+   ],
+   "also": [
+    "r&b",
+    "jazz",
+    "rock",
+    "lo-fi",
+    "hip-hop"
+   ],
+   "about": "warm reed electric piano"
+  },
+  "Electric Keys - Ember": {
+   "core": [
+    "soul"
+   ],
+   "also": [
+    "rock",
+    "disco",
+    "pop",
+    "hip-hop"
+   ],
+   "about": "snappy vintage electric keyboard with grit"
+  },
+  "Electric Keys - Teak": {
+   "core": [
+    "soul"
+   ],
+   "also": [
+    "rock",
+    "disco",
+    "pop",
+    "hip-hop"
+   ],
+   "about": "rhythmic vintage electric keyboard"
+  },
+  "Empire Breaks": {
+   "core": [
+    "hip-hop"
+   ],
+   "also": [
+    "lo-fi",
+    "drum and bass"
+   ],
+   "about": "dusty 90s boom bap breaks"
+  },
+  "Ethereal Earth": {
+   "core": [
+    "ambient",
+    "cinematic"
+   ],
+   "also": [
+    "trap",
+    "r&b",
+    "asian"
+   ],
+   "about": "world instruments mixed with digital synths"
+  },
+  "Feel It": {
+   "core": [
+    "house"
+   ],
+   "also": [
+    "uk garage",
+    "disco",
+    "techno"
+   ],
+   "about": "classic house chords, organs, stabs and basses"
+  },
+  "Glaze": {
+   "core": [
+    "pop",
+    "r&b"
+   ],
+   "also": [
+    "hip-hop",
+    "trap",
+    "uk garage"
+   ],
+   "about": "glossy vocal chords, licks and pads"
+  },
+  "Glaze 2": {
+   "core": [
+    "pop",
+    "r&b"
+   ],
+   "also": [
+    "hip-hop",
+    "trap",
+    "uk garage",
+    "hyperpop"
+   ],
+   "about": "stacked pop vocals, talkbox, chord sets"
+  },
+  "Halo Vox": {
+   "core": [
+    "ambient",
+    "r&b"
+   ],
+   "also": [
+    "pop",
+    "cinematic",
+    "house"
+   ],
+   "about": "shining vocal pads, choirs and layered harmonies"
+  },
+  "Homage": {
+   "core": [
+    "hip-hop",
+    "lo-fi"
+   ],
+   "also": [
+    "soul"
+   ],
+   "about": "grainy, tape-worn melodies"
+  },
+  "Hybrid Keys": {
+   "core": [
+    "ambient"
+   ],
+   "also": [
+    "lo-fi",
+    "pop",
+    "cinematic",
+    "r&b"
+   ],
+   "about": "re-amped and tape-bent keyboards"
+  },
+  "Hypha": {
+   "core": [
+    "ambient"
+   ],
+   "also": [
+    "cinematic",
+    "pop",
+    "folk"
+   ],
+   "about": "organic acoustic-electric hybrids"
+  },
+  "Hypr": {
+   "core": [
+    "hyperpop"
+   ],
+   "also": [
+    "dubstep",
+    "trap",
+    "pop",
+    "techno"
+   ],
+   "about": "glitched synths, crushed basses, eerie air"
+  },
+  "Ignition Keys": {
+   "core": [
+    "pop"
+   ],
+   "also": [
+    "hip-hop",
+    "r&b",
+    "trap"
+   ],
+   "about": "warm polished pop keys, plucks and leads"
+  },
+  "Irish Harp": {
+   "core": [
+    "folk"
+   ],
+   "also": [
+    "classical",
+    "ambient",
+    "cinematic"
+   ],
+   "about": "warm 34-string harp, scales and phrases"
+  },
+  "Jacob Collier Audience Choir": {
+   "core": [
+    "pop"
+   ],
+   "also": [
+    "soul",
+    "cinematic",
+    "folk"
+   ],
+   "about": "a concert crowd that sings, claps and stomps"
+  },
+  "Karriem Riggins Drums": {
+   "core": [
+    "hip-hop",
+    "soul"
+   ],
+   "also": [
+    "jazz",
+    "lo-fi"
+   ],
+   "about": "laid-back organic kits by a jazz drummer"
+  },
+  "Kontakt Factory Library 2": {
+   "core": [],
+   "also": [
+    "pop",
+    "cinematic",
+    "classical",
+    "rock",
+    "house",
+    "jazz"
+   ],
+   "about": "general set: orchestra, band, synths, choir"
+  },
+  "LCO Producer Strings": {
+   "core": [
+    "cinematic",
+    "pop"
+   ],
+   "also": [
+    "ambient",
+    "hip-hop",
+    "horror",
+    "drum and bass"
+   ],
+   "about": "modern orchestra strings mixed with synths, also strange techniques"
+  },
+  "Lo-Fi Glow": {
+   "core": [
+    "lo-fi"
+   ],
+   "also": [
+    "hip-hop",
+    "house",
+    "r&b",
+    "soul"
+   ],
+   "about": "hazy keys, guitars and basses"
+  },
+  "Low End Strings": {
+   "core": [
+    "cinematic",
+    "horror"
+   ],
+   "also": [
+    "drum and bass",
+    "dubstep",
+    "techno",
+    "trap"
+   ],
+   "about": "very low processed strings, drones and rumbling basses"
+  },
+  "Luxa": {
+   "core": [
+    "pop"
+   ],
+   "also": [
+    "r&b",
+    "trap",
+    "hip-hop",
+    "disco"
+   ],
+   "about": "silky chart synths, bright plucks, smooth basses"
+  },
+  "Mallet Flux": {
+   "core": [
+    "cinematic",
+    "ambient"
+   ],
+   "also": [
+    "classical",
+    "techno",
+    "pop"
+   ],
+   "about": "moving patterns of glockenspiel, celesta, marimba and vibraphone"
+  },
+  "Marco Polo Drums": {
+   "core": [
+    "hip-hop"
+   ],
+   "also": [
+    "lo-fi"
+   ],
+   "about": "raw golden-era boom bap kits"
+  },
+  "Melted Vibes": {
+   "core": [
+    "trap",
+    "r&b"
+   ],
+   "also": [
+    "pop",
+    "hip-hop",
+    "lo-fi"
+   ],
+   "about": "detuned, wobbling keys and plucks"
+  },
+  "Modular Icons": {
+   "core": [
+    "techno",
+    "synthwave"
+   ],
+   "also": [
+    "ambient",
+    "house",
+    "disco"
+   ],
+   "about": "classic modular synths with a sequencer"
+  },
+  "Moments - Vocal Clouds": {
+   "core": [
+    "ambient",
+    "cinematic"
+   ],
+   "also": [
+    "pop",
+    "r&b",
+    "drum and bass"
+   ],
+   "about": "slow clouds of voices from one held chord",
+   "play": "Hold one chord: the sound moves by itself"
+  },
+  "Nacht": {
+   "core": [
+    "techno"
+   ],
+   "also": [
+    "house",
+    "trance",
+    "dubstep"
+   ],
+   "about": "fierce leads, thumping basses, cold pads"
+  },
+  "Noire": {
+   "core": [
+    "ambient",
+    "classical",
+    "cinematic"
+   ],
+   "also": [
+    "lo-fi",
+    "jazz",
+    "pop"
+   ],
+   "about": "concert grand of a modern classical pianist; felt version is very soft"
+  },
+  "Pharlight": {
+   "core": [
+    "ambient",
+    "cinematic"
+   ],
+   "also": [
+    "trance",
+    "drum and bass",
+    "techno",
+    "pop"
+   ],
+   "about": "granular human voices: pads, leads and transitions"
+  },
+  "Playbox": {
+   "core": [],
+   "also": [
+    "pop",
+    "lo-fi",
+    "house",
+    "hip-hop",
+    "ambient"
+   ],
+   "about": "random chord and sample layers for ideas",
+   "play": "One key gives a chord"
+  },
+  "Retro Machines Mk2": {
+   "core": [
+    "synthwave",
+    "disco"
+   ],
+   "also": [
+    "house",
+    "techno",
+    "pop",
+    "trance"
+   ],
+   "about": "16 analog synths and keyboards of the 70s and 80s"
+  },
+  "Rise and Hit": {
+   "core": [
+    "cinematic"
+   ],
+   "also": [
+    "dubstep",
+    "drum and bass",
+    "trance",
+    "techno",
+    "horror"
+   ],
+   "about": "build-ups that end in a hit",
+   "play": "Hold the key for the whole build-up; the hit comes at the end"
+  },
+  "Roux": {
+   "core": [
+    "hip-hop"
+   ],
+   "also": [
+    "trap",
+    "soul",
+    "pop",
+    "r&b"
+   ],
+   "about": "New Orleans bounce: live bass, brass, energetic synths"
+  },
+  "Rudiments": {
+   "core": [
+    "hip-hop",
+    "trap"
+   ],
+   "also": [
+    "r&b",
+    "pop"
+   ],
+   "about": "crisp modern hip-hop kits"
+  },
+  "Scarbee Mark I": {
+   "core": [
+    "soul",
+    "jazz"
+   ],
+   "also": [
+    "r&b",
+    "disco",
+    "lo-fi"
+   ],
+   "about": "very exact 70s electric piano"
+  },
+  "Scarbee Rickenbacker Bass": {
+   "core": [
+    "rock"
+   ],
+   "also": [
+    "pop"
+   ],
+   "about": "bass guitar with strong middle, picked or palm-muted"
+  },
+  "Scene - Bloodplant": {
+   "core": [
+    "cinematic",
+    "horror"
+   ],
+   "also": [
+    "techno",
+    "dubstep",
+    "drum and bass",
+    "rock"
+   ],
+   "about": "industrial guitars and synths of a ruined future"
+  },
+  "Scene - Lotus": {
+   "core": [
+    "cinematic",
+    "asian"
+   ],
+   "also": [
+    "ambient",
+    "trap"
+   ],
+   "about": "Japanese instruments with pads and orchestra"
+  },
+  "Scene - Nightshade": {
+   "core": [
+    "horror"
+   ],
+   "also": [
+    "cinematic",
+    "drum and bass",
+    "techno"
+   ],
+   "about": "dark string drones and choir clusters"
+  },
+  "Scene - Saffron": {
+   "core": [
+    "cinematic"
+   ],
+   "also": [
+    "ambient",
+    "pop",
+    "trance"
+   ],
+   "about": "orchestral swells and shining synth pads"
+  },
+  "Scene - Willow": {
+   "core": [
+    "cinematic",
+    "ambient"
+   ],
+   "also": [
+    "classical",
+    "pop"
+   ],
+   "about": "frosty bells, children's choir and icy strings"
+  },
+  "Schema - Dark": {
+   "core": [
+    "cinematic",
+    "horror"
+   ],
+   "also": [
+    "techno",
+    "drum and bass",
+    "dubstep"
+   ],
+   "about": "driving dark pulses from layered loops",
+   "play": "Plays its own rhythm while a key is held"
+  },
+  "Schema - Light": {
+   "core": [
+    "ambient",
+    "cinematic"
+   ],
+   "also": [
+    "pop",
+    "house",
+    "lo-fi"
+   ],
+   "about": "soft melodic patterns of bells, keys and plucked strings",
+   "play": "Plays its own rhythm while a key is held"
+  },
+  "Sequis": {
+   "core": [
+    "cinematic",
+    "ambient"
+   ],
+   "also": [
+    "folk",
+    "pop",
+    "classical",
+    "techno"
+   ],
+   "about": "acoustic loops of an orchestra and odd instruments",
+   "play": "Plays its own rhythm while a key is held"
+  },
+  "Session Bassist - Icon Bass": {
+   "core": [
+    "pop",
+    "rock"
+   ],
+   "also": [
+    "soul",
+    "disco",
+    "house",
+    "r&b"
+   ],
+   "about": "punchy active electric bass, slap too",
+   "play": "Melody sounds: play from MIDI 48 up, keys 36-47 switch the technique"
+  },
+  "Session Bassist - Prime Bass": {
+   "core": [
+    "soul",
+    "rock"
+   ],
+   "also": [
+    "pop",
+    "disco",
+    "r&b",
+    "jazz",
+    "hip-hop"
+   ],
+   "about": "round 70s-style electric bass",
+   "play": "Melody sounds: play from MIDI 48 up, keys 36-47 switch the technique"
+  },
+  "Session Guitarist - Electric Neon Deluxe": {
+   "core": [
+    "pop"
+   ],
+   "also": [
+    "house",
+    "disco",
+    "trance",
+    "synthwave"
+   ],
+   "about": "glossy modern electric guitar for pop and EDM",
+   "play": "Melody sounds: play from MIDI 48 up, keys 36-47 switch the technique"
+  },
+  "Session Guitarist - Electric Neon Essentials": {
+   "core": [
+    "pop"
+   ],
+   "also": [
+    "house",
+    "disco",
+    "trance",
+    "synthwave"
+   ],
+   "about": "glossy modern electric guitar for pop and EDM",
+   "play": "Melody sounds: play from MIDI 48 up, keys 36-47 switch the technique"
+  },
+  "Session Guitarist - Electric Sunburst Deluxe": {
+   "core": [
+    "rock",
+    "pop"
+   ],
+   "also": [
+    "soul",
+    "r&b",
+    "lo-fi",
+    "drum and bass"
+   ],
+   "about": "all-round electric guitar with pedals",
+   "play": "Melody sounds: play from MIDI 48 up, keys 36-47 switch the technique"
+  },
+  "Session Guitarist - Electric Sunburst": {
+   "core": [
+    "rock",
+    "pop"
+   ],
+   "also": [
+    "soul",
+    "r&b",
+    "lo-fi"
+   ],
+   "about": "all-round electric guitar, strums and riffs",
+   "play": "Patterns: hold a chord, low keys switch the pattern"
+  },
+  "Session Guitarist - Electric Vintage": {
+   "core": [
+    "rock",
+    "folk"
+   ],
+   "also": [
+    "soul",
+    "pop",
+    "r&b"
+   ],
+   "about": "twangy late-50s electric guitar",
+   "play": "Melody sounds: play from MIDI 48 up, keys 36-47 switch the technique"
+  },
+  "Session Guitarist - Picked Acoustic": {
+   "core": [
+    "folk"
+   ],
+   "also": [
+    "pop",
+    "lo-fi",
+    "r&b",
+    "cinematic",
+    "latin"
+   ],
+   "about": "picked steel-string acoustic guitar",
+   "play": "Melody sounds: play from MIDI 48 up, keys 36-47 switch the technique"
+  },
+  "Session Guitarist - Strummed Acoustic 2": {
+   "core": [
+    "folk",
+    "pop"
+   ],
+   "also": [
+    "rock"
+   ],
+   "about": "strummed 6- and 12-string guitars",
+   "play": "Patterns: hold a chord, low keys switch the pattern"
+  },
+  "Session Guitarist - Strummed Acoustic": {
+   "core": [
+    "folk",
+    "pop"
+   ],
+   "also": [
+    "rock"
+   ],
+   "about": "strummed dreadnought guitar",
+   "play": "Patterns: hold a chord, low keys switch the pattern"
+  },
+  "Session Horns Pro": {
+   "core": [
+    "soul",
+    "jazz"
+   ],
+   "also": [
+    "pop",
+    "disco",
+    "latin",
+    "hip-hop"
+   ],
+   "about": "realistic horn section of up to six"
+  },
+  "Session Horns": {
+   "core": [
+    "soul"
+   ],
+   "also": [
+    "pop",
+    "disco",
+    "latin",
+    "hip-hop",
+    "rock"
+   ],
+   "about": "tight four-piece horn section"
+  },
+  "Session Strings 2": {
+   "core": [
+    "pop",
+    "r&b"
+   ],
+   "also": [
+    "disco",
+    "house",
+    "cinematic"
+   ],
+   "about": "small intimate string group"
+  },
+  "Session Strings Pro 2": {
+   "core": [
+    "pop",
+    "r&b"
+   ],
+   "also": [
+    "disco",
+    "cinematic",
+    "classical",
+    "drum and bass"
+   ],
+   "about": "modern 22-piece strings"
+  },
+  "Session Ukulele": {
+   "core": [
+    "folk",
+    "pop"
+   ],
+   "also": [
+    "latin"
+   ],
+   "about": "happy ukulele and charango",
+   "play": "Melody sounds: play from MIDI 48 up, keys 36-47 switch the technique"
+  },
+  "Soul Sessions": {
+   "core": [
+    "soul",
+    "r&b"
+   ],
+   "also": [
+    "hip-hop",
+    "disco",
+    "jazz",
+    "lo-fi"
+   ],
+   "about": "50 years of soul: horns, organs, bass, synths"
+  },
+  "Stacks": {
+   "core": [
+    "hip-hop"
+   ],
+   "also": [
+    "lo-fi",
+    "soul"
+   ],
+   "about": "dusty leads, crooked keys and live samples"
+  },
+  "Straylight": {
+   "core": [
+    "cinematic",
+    "ambient"
+   ],
+   "also": [
+    "horror",
+    "techno",
+    "drum and bass"
+   ],
+   "about": "granular tension, pulses and transitions"
+  },
+  "Studio Drummer": {
+   "core": [
+    "rock"
+   ],
+   "also": [
+    "pop",
+    "soul",
+    "jazz"
+   ],
+   "about": "three clean acoustic kits"
+  },
+  "Sway": {
+   "core": [
+    "hip-hop",
+    "soul"
+   ],
+   "also": [
+    "r&b",
+    "lo-fi",
+    "jazz"
+   ],
+   "about": "breezy electric pianos, guitars and pads"
+  },
+  "Symphony Essentials Brass Ensemble": {
+   "core": [
+    "classical",
+    "cinematic"
+   ],
+   "also": [],
+   "about": "orchestral brass section",
+   "play": "Low keys switch the technique"
+  },
+  "Symphony Essentials Brass Solo": {
+   "core": [
+    "classical",
+    "cinematic"
+   ],
+   "also": [
+    "jazz"
+   ],
+   "about": "single orchestral brass players",
+   "play": "Low keys switch the technique"
+  },
+  "Symphony Essentials Percussion": {
+   "core": [
+    "classical",
+    "cinematic"
+   ],
+   "also": [
+    "pop"
+   ],
+   "about": "orchestral percussion"
+  },
+  "Symphony Essentials String Ensemble": {
+   "core": [
+    "classical",
+    "cinematic"
+   ],
+   "also": [
+    "pop",
+    "disco",
+    "drum and bass"
+   ],
+   "about": "60-piece string orchestra",
+   "play": "Low keys switch the technique"
+  },
+  "Symphony Essentials Woodwind Ensemble": {
+   "core": [
+    "classical",
+    "cinematic"
+   ],
+   "also": [],
+   "about": "orchestral woodwind sections",
+   "play": "Low keys switch the technique"
+  },
+  "Symphony Essentials Woodwind Solo": {
+   "core": [
+    "classical",
+    "cinematic"
+   ],
+   "also": [
+    "folk",
+    "jazz"
+   ],
+   "about": "single woodwind players",
+   "play": "Low keys switch the technique"
+  },
+  "The Gentleman": {
+   "core": [
+    "jazz",
+    "pop"
+   ],
+   "also": [
+    "folk",
+    "lo-fi",
+    "soul",
+    "house",
+    "rock"
+   ],
+   "about": "balanced old upright piano"
+  },
+  "The Grandeur": {
+   "core": [
+    "classical",
+    "pop"
+   ],
+   "also": [
+    "jazz",
+    "house",
+    "cinematic"
+   ],
+   "about": "bright, singing concert grand"
+  },
+  "Una Corda": {
+   "core": [
+    "ambient",
+    "lo-fi"
+   ],
+   "also": [
+    "cinematic",
+    "classical",
+    "pop"
+   ],
+   "about": "fragile one-string piano: pure, felt and cotton"
+  },
+  "Utopia": {
+   "core": [
+    "trance"
+   ],
+   "also": [
+    "house",
+    "hyperpop",
+    "techno",
+    "pop"
+   ],
+   "about": "euphoric leads, pads, basses and arps"
+  },
+  "Valves": {
+   "core": [
+    "cinematic",
+    "ambient"
+   ],
+   "also": [
+    "classical"
+   ],
+   "about": "mellow brass phrases that weave from one chord",
+   "play": "Hold one chord: the sound moves by itself"
+  },
+  "Vintage Organs": {
+   "core": [
+    "soul",
+    "rock"
+   ],
+   "also": [
+    "jazz",
+    "house",
+    "disco",
+    "r&b"
+   ],
+   "about": "five organs of the 60s and 70s"
+  },
+  "Vocal Colors": {
+   "core": [
+    "ambient",
+    "pop"
+   ],
+   "also": [
+    "cinematic",
+    "r&b",
+    "house",
+    "drum and bass"
+   ],
+   "about": "single voices from whisper to shout, reshaped"
+  },
+  "West Africa": {
+   "core": [
+    "african"
+   ],
+   "also": [
+    "house",
+    "latin"
+   ],
+   "about": "West African drums, kora and balafon"
+  },
+  "Yangqin": {
+   "core": [
+    "asian"
+   ],
+   "also": [
+    "cinematic",
+    "folk",
+    "ambient"
+   ],
+   "about": "Chinese hammered dulcimer"
+  },
+  "SuperStarSaw": {
+   "core": [
+    "hyperpop",
+    "trance"
+   ],
+   "also": [
+    "pop",
+    "dubstep",
+    "drum and bass",
+    "house"
+   ],
+   "about": "extreme stacked saw synth"
+  },
+  "Absynth 6": {
+   "core": [
+    "ambient",
+    "cinematic"
+   ],
+   "also": [
+    "techno",
+    "horror",
+    "trance"
+   ],
+   "about": "strange, evolving hybrid synth"
+  },
+  "Massive X": {
+   "core": [
+    "techno",
+    "dubstep"
+   ],
+   "also": [
+    "drum and bass",
+    "house",
+    "trance",
+    "hyperpop",
+    "trap"
+   ],
+   "about": "modern sharp wavetable synth"
+  },
+  "Core Library": {
+   "core": [],
+   "also": [
+    "pop",
+    "house",
+    "techno",
+    "hip-hop",
+    "ambient",
+    "trance",
+    "drum and bass",
+    "rock",
+    "disco",
+    "cinematic"
+   ],
+   "about": "the sounds that come with Live: its own synths, kits and simple acoustic instruments"
+  },
+  "Beat Tools": {
+   "core": [
+    "hip-hop"
+   ],
+   "also": [
+    "r&b",
+    "trap",
+    "house",
+    "lo-fi",
+    "pop"
+   ],
+   "about": "kits, basses and synths for quick beatmaking"
+  },
+  "Brass Quartet by Spitfire Audio": {
+   "core": [
+    "cinematic",
+    "classical"
+   ],
+   "also": [
+    "jazz"
+   ],
+   "about": "small, breathy brass group: trumpet, flugelhorn, tenor horn, trombone"
+  },
+  "Build and Drop": {
+   "core": [
+    "dubstep",
+    "trance"
+   ],
+   "also": [
+    "house",
+    "pop",
+    "hyperpop"
+   ],
+   "about": "festival leads, big basses, slamming drums, rises and sirens"
+  },
+  "Chop and Swing": {
+   "core": [
+    "hip-hop"
+   ],
+   "also": [
+    "soul",
+    "lo-fi",
+    "jazz"
+   ],
+   "about": "dusty instruments in the spirit of classic sampling"
+  },
+  "Creative Extensions": {
+   "core": [
+    "ambient"
+   ],
+   "also": [
+    "techno",
+    "cinematic"
+   ],
+   "about": "experimental: FM and bass synths, generative tools"
+  },
+  "Drive and Glow": {
+   "core": [
+    "rock"
+   ],
+   "also": [
+    "pop",
+    "ambient",
+    "synthwave"
+   ],
+   "about": "saturated indie: swirling synths, overdriven guitars and basses, pounding drums"
+  },
+  "Drone Lab": {
+   "core": [
+    "ambient"
+   ],
+   "also": [
+    "cinematic",
+    "horror",
+    "techno"
+   ],
+   "about": "long evolving drones, noise and unusual tunings"
+  },
+  "Drum Booth": {
+   "core": [],
+   "also": [
+    "lo-fi",
+    "hip-hop",
+    "rock",
+    "pop",
+    "soul"
+   ],
+   "about": "acoustic kits from a tight, dry room"
+  },
+  "Drum Essentials": {
+   "core": [],
+   "also": [
+    "pop",
+    "house",
+    "techno",
+    "hip-hop",
+    "trap",
+    "drum and bass",
+    "disco"
+   ],
+   "about": "picked kits for many styles"
+  },
+  "Electric Keyboards": {
+   "core": [
+    "soul"
+   ],
+   "also": [
+    "jazz",
+    "r&b",
+    "hip-hop",
+    "lo-fi",
+    "pop",
+    "rock"
+   ],
+   "about": "two electro-mechanical pianos and a tonewheel organ"
+  },
+  "Glitch and Wash": {
+   "core": [
+    "ambient"
+   ],
+   "also": [
+    "techno",
+    "cinematic",
+    "lo-fi"
+   ],
+   "about": "tiny cut rhythms against warm pads and soundscapes"
+  },
+  "Golden Era Hip-Hop Drums by Sound Oracle": {
+   "core": [
+    "hip-hop"
+   ],
+   "also": [
+    "lo-fi"
+   ],
+   "about": "gritty old-school hip-hop kits"
+  },
+  "Grand Piano": {
+   "core": [
+    "classical"
+   ],
+   "also": [
+    "pop",
+    "jazz",
+    "cinematic",
+    "house"
+   ],
+   "about": "concert grand in an orchestra hall"
+  },
+  "Granulator III": {
+   "core": [
+    "ambient"
+   ],
+   "also": [
+    "cinematic",
+    "techno"
+   ],
+   "about": "granular synth: clouds and frozen sounds"
+  },
+  "Guitar and Bass": {
+   "core": [
+    "rock"
+   ],
+   "also": [
+    "jazz",
+    "pop",
+    "r&b",
+    "soul",
+    "drum and bass"
+   ],
+   "about": "sampled electric guitars and basses, from soft jazz to metal"
+  },
+  "Inspired by Nature by Dillon Bastan": {
+   "core": [
+    "ambient"
+   ],
+   "also": [
+    "cinematic"
+   ],
+   "about": "generative synths that follow models of nature"
+  },
+  "Latin Percussion": {
+   "core": [
+    "latin"
+   ],
+   "also": [
+    "african",
+    "jazz",
+    "house",
+    "disco"
+   ],
+   "about": "congas, bongos, timbales, shakers and bells"
+  },
+  "Lost and Found": {
+   "core": [
+    "ambient"
+   ],
+   "also": [
+    "lo-fi",
+    "cinematic",
+    "folk"
+   ],
+   "about": "household objects and homemade instruments"
+  },
+  "Mood Reel": {
+   "core": [
+    "cinematic"
+   ],
+   "also": [
+    "ambient",
+    "horror",
+    "classical"
+   ],
+   "about": "layered organic and synthetic sounds, from tender to tense"
+  },
+  "Orchestral Brass": {
+   "core": [
+    "classical",
+    "cinematic"
+   ],
+   "also": [
+    "jazz"
+   ],
+   "about": "solo and section horn, trombone, trumpet and tuba"
+  },
+  "Orchestral Mallets": {
+   "core": [
+    "classical",
+    "cinematic"
+   ],
+   "also": [
+    "jazz",
+    "ambient",
+    "pop"
+   ],
+   "about": "orchestral mallet instruments"
+  },
+  "Orchestral Strings": {
+   "core": [
+    "classical",
+    "cinematic"
+   ],
+   "also": [
+    "pop",
+    "jazz"
+   ],
+   "about": "solo and section violin, viola, cello and double bass"
+  },
+  "Orchestral Woodwinds": {
+   "core": [
+    "classical",
+    "cinematic"
+   ],
+   "also": [
+    "jazz"
+   ],
+   "about": "solo and section flute, clarinet, bassoon, oboe and English horn"
+  },
+  "Punch and Tilt": {
+   "core": [
+    "techno"
+   ],
+   "also": [
+    "house"
+   ],
+   "about": "rough machine rhythms, heavy bass, dark hypnotic melodies"
+  },
+  "Session Drums Club": {
+   "core": [
+    "rock"
+   ],
+   "also": [
+    "pop",
+    "soul",
+    "jazz",
+    "disco"
+   ],
+   "about": "acoustic kits with the sound of the room"
+  },
+  "Session Drums Studio": {
+   "core": [
+    "rock"
+   ],
+   "also": [
+    "pop",
+    "soul",
+    "jazz",
+    "disco"
+   ],
+   "about": "clear studio recordings of acoustic kits"
+  },
+  "Skitter and Step": {
+   "core": [
+    "uk garage",
+    "dubstep"
+   ],
+   "also": [
+    "drum and bass",
+    "techno",
+    "ambient"
+   ],
+   "about": "growling and dubby basses, wide pads, broken percussion"
+  },
+  "String Quartet by Spitfire Audio": {
+   "core": [
+    "classical",
+    "cinematic"
+   ],
+   "also": [
+    "pop",
+    "jazz"
+   ],
+   "about": "close, natural quartet from soft plucks to full layers"
+  },
+  "Synth Essentials": {
+   "core": [],
+   "also": [
+    "pop",
+    "house",
+    "techno",
+    "trance",
+    "synthwave",
+    "ambient",
+    "drum and bass"
+   ],
+   "about": "ready leads, pads and basses for Live's own synths"
+  },
+  "Trap Drums by Sound Oracle": {
+   "core": [
+    "trap"
+   ],
+   "also": [
+    "drill",
+    "hip-hop"
+   ],
+   "about": "crisp modern southern trap kits"
+  },
+  "Upright Piano by Spitfire Audio": {
+   "core": [
+    "cinematic"
+   ],
+   "also": [
+    "lo-fi",
+    "pop",
+    "classical",
+    "ambient"
+   ],
+   "about": "close, warm upright piano"
+  },
+  "Voice Box": {
+   "core": [
+    "pop"
+   ],
+   "also": [
+    "r&b",
+    "house",
+    "hyperpop"
+   ],
+   "about": "playable voices from many singers"
+  }
+ }
+}

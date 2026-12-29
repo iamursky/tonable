@@ -58,6 +58,13 @@ def read(path):
     }
 
 
+def info(path):
+    """What a .nksf file says about itself: name, types, modes and more."""
+    parts = _chunks(Path(path).read_bytes())
+    found = unpack(parts["NISI"]) if "NISI" in parts else {}
+    return found if isinstance(found, dict) else {}
+
+
 def vstpreset(preset):
     """The bytes of a .vstpreset file."""
     state = preset["state"]

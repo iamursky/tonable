@@ -62,6 +62,10 @@ def taste(
     ] = "",
     value: text("For measure: the number that study gave for that draft.") = "",
     at: text("For measure: the place they spoke about, m:ss, e.g. 2:07.") = "",
+    sound: text(
+        "For add like or dislike: the path from choose_sound, only when the opinion is "
+        "about this one sound. choose_sound then moves it and its like up or down."
+    ) = "",
     id: text("For remove: the number in [ ] from read.") = "",
 ) -> dict:
     """The user's taste profile, kept on this computer between conversations.
@@ -76,8 +80,10 @@ def taste(
         if action == "add":
             if not kind:
                 raise profile.TasteError("kind is needed: like, dislike or reference")
+            if sound.strip() and kind == "reference":
+                raise profile.TasteError("sound is only for like and dislike")
             measured = _measured(kind, measure, value, at)
-            return {"saved": profile.add(kind, words, about, guess, measured)}
+            return {"saved": profile.add(kind, words, about, guess, measured, sound)}
         if action == "remove":
             if not id.strip().isdecimal():
                 raise profile.TasteError("id is needed: a number from action=read")
