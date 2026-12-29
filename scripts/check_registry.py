@@ -17,9 +17,13 @@ from mcp.client.stdio import stdio_client
 
 # Tools the published server must list; update when a tool is added or removed.
 EXPECTED_TOOLS = 36
+# PyPI may list a new version for installers later than in its JSON API.
+ATTEMPTS = 10
+PAUSE = 15  # seconds
 
 
-async def discover(version, root):
+def install(version, root):
+    """Install from PyPI and check the version; (uvx arguments, environment)."""
     env = {
         **os.environ,
         "HOME": str(root / "home"),
@@ -38,16 +42,27 @@ async def discover(version, root):
         f"tonable=={version}",
         "tonable",
     ]
-    result = subprocess.run(
-        ["uvx", *args, "--version"],
-        cwd=root,
-        env=env,
-        capture_output=True,
-        text=True,
-        check=True,
-        timeout=180,
-    )
+    for attempt in range(1, ATTEMPTS + 1):
+        # Without a refresh uv would read the old list of versions from its cache.
+        result = subprocess.run(
+            ["uvx", "--refresh-package", "tonable", *args, "--version"],
+            cwd=root,
+            env=env,
+            capture_output=True,
+            text=True,
+            timeout=180,
+        )
+        if result.returncode == 0:
+            break
+        print(f"Install attempt {attempt} of {ATTEMPTS} failed:\n{result.stderr}")
+        if attempt == ATTEMPTS:
+            raise SystemExit(f"tonable {version} cannot be installed from PyPI")
+        time.sleep(PAUSE)
     assert result.stdout.strip() == f"tonable {version}"
+    return args, env
+
+
+async def discover(version, root, args, env):
     original = Path.cwd()
     os.chdir(root)
     try:
@@ -88,7 +103,9 @@ def main():
             path.name
         )
     with tempfile.TemporaryDirectory(prefix="tonable-registry-") as directory:
-        asyncio.run(asyncio.wait_for(discover(version, Path(directory)), timeout=240))
+        root = Path(directory)
+        args, env = install(version, root)
+        asyncio.run(asyncio.wait_for(discover(version, root, args, env), timeout=240))
     print(
         f"Verified PyPI tonable {version}: both file hashes, uvx entry point, "
         f"{EXPECTED_TOOLS} tools."
