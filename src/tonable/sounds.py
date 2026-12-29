@@ -504,7 +504,7 @@ def choose(
         made = genre_fit(row["library"], genre) if genre else 0.0
         if genre and genre in json.loads(row["genres"]):
             made = 1.0
-        score = 2 * made + 0.4 * (roles[0] == role)
+        score = 2 * made + 0.8 * (roles[0] == role)
         if wanted:
             score += 0.6 * np.mean([fit.get(w, 0) for w in wanted])
         if words:
@@ -660,9 +660,12 @@ def _answer(row, fit, made, own_rhythm, alike, words, taste):
     guessed = [w for w in words if w not in out["tags"] and fit.get(w, 0) >= 0.6]
     if guessed:
         out["measured_as"] = guessed
-    missing = [w for w in words if fit.get(w, 0) < 0.4]
+    missing = [w for w in words if fit.get(w, 1) < 0.4]
     if missing:
         out["not_really"] = missing
+    unknown = [w for w in words if w not in fit]
+    if unknown:
+        out["no_tag"] = unknown
     numbers = json.loads(row["measured"] or "{}")
     if numbers:
         out["attack_ms"] = numbers["attack"]
