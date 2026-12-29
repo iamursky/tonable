@@ -1,10 +1,9 @@
 # Sounds and synth settings
 
-First look for a preset: find_in_library with the role and kind=sound or instrument, for
-example "sub bass", "pluck", "warm pad". Load it, read_device, then change a few
-parameters. Build from zero only when no preset fits. Preset names differ between
-installations: use only names that the search returned. `tonable import-nks` adds Native Instruments
-synth presets.
+First look for a preset. choose_sound picks sounds of Live, Packs and Native Instruments
+by role, genre and character; `tonable learn-sounds` builds its catalogue. Without it,
+use find_in_library with the role, for example "warm pad". Build from zero only when no
+preset fits. `tonable import-nks` adds Native Instruments synth presets.
 
 Which synth:
 - Drift: simple analog sounds. Bass, warm pads, leads. The fastest to set.

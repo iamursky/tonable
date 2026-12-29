@@ -76,7 +76,7 @@ def _valid(entry):
         and type(entry.get("id")) is int
         and entry.get("kind") in KINDS
         and all(isinstance(entry.get(k), str) for k in ("words", "date"))
-        and all(isinstance(entry.get(k, ""), str) for k in ("about", "guess"))
+        and all(isinstance(entry.get(k, ""), str) for k in ("about", "guess", "sound"))
         and _valid_measure(entry.get("measured"))
     )
 
@@ -90,10 +90,11 @@ def _valid_measure(measured):
     )
 
 
-def add(kind, words, about="", guess="", measured=None):
+def add(kind, words, about="", guess="", measured=None, sound=""):
     """Save one opinion and return it. `measured` is the number of the track they
-    spoke about: {"measure": one of MEASURES, "value": number, "at": "m:ss" or ""}."""
-    fields = {"words": words, "about": about, "guess": guess}
+    spoke about: {"measure": one of MEASURES, "value": number, "at": "m:ss" or ""}.
+    `sound` is one saved sound the opinion is about, for choose_sound."""
+    fields = {"words": words, "about": about, "guess": guess, "sound": sound}
     # One line per field, so a note cannot look like a heading of the profile.
     fields = {name: " ".join(value.split()) for name, value in fields.items()}
     if not fields["words"]:
@@ -166,6 +167,8 @@ def profile():
 
 def _line(entry):
     line = f'- [{entry["id"]}] {entry["date"]}: "{entry["words"]}"'
+    if entry.get("sound"):
+        line += f" (sound: {entry['sound']})"
     if entry.get("about"):
         line += f" (about: {entry['about']})"
     if entry.get("guess"):
@@ -175,6 +178,15 @@ def _line(entry):
         line += f" Measured then: {entry['measured']['measure']} "
         line += f"{entry['measured']['value']:g}" + (f" at {at}" if at else "")
     return line
+
+
+def sounds():
+    """[(sound, True for liked)] for every opinion on a single sound, oldest first."""
+    return [
+        (entry["sound"], entry["kind"] == "like")
+        for entry in load()
+        if entry.get("sound") and entry["kind"] != "reference"
+    ]
 
 
 # --- old complaints against a new draft --------------------------------------

@@ -1,6 +1,6 @@
 # Tonable tools
 
-Tonable exposes 35 MCP tools. `music_guide`, `review_music`, `listen` and `taste` are
+Tonable exposes 36 MCP tools. `music_guide`, `review_music`, `listen` and `taste` are
 new in 0.7.0. Use `live_status` first, then read the target
 before editing it. Tool descriptions and input schemas provide the full argument
 lists. Most edits form one Live undo step; `batch` groups several edits into one.
@@ -59,6 +59,7 @@ Read addresses again after inserting, moving or deleting objects.
 | Tool | Purpose |
 |---|---|
 | `find_in_library` | Search Live's browser; all matches by default, optional `limit` and cache `refresh` |
+| `choose_sound` | Choose sounds of Live, Packs and saved plug-in presets by role, genre and character, best first, with reasons; works without Live after `tonable learn-sounds` |
 | `load_device` | Load a built-in device by name, or a preset by browser path, name or permitted file path |
 | `read_device` | Parameters with Live display values; rack macros and chains; *new:* `settings` for devices with internals outside the parameters |
 | `set_device_params` | Set named parameters using display text or raw values; report actual values |
@@ -91,6 +92,43 @@ Settings -> Plug-Ins first.
 Checked with Massive X, Absynth 6 and SuperStarSaw. Massive, Battery and Kontakt keep
 sounds in other formats. For those, choose the sound in the plug-in once and save it
 with the disk icon in the device's title bar; `load_device` loads it from then on.
+
+### Choosing a sound
+
+`find_in_library` finds sounds by name. `choose_sound` finds them by the job in the
+track: a role (`bass`, `pad`, `riser`), a genre, and words such as `dark` or `soft`. It
+knows the instruments of Live and its Packs, and the presets of Native Instruments
+plug-ins in the User Library. Build its catalogue once, and again after you add presets
+or Packs:
+
+```sh
+tonable learn-sounds
+```
+
+The command works on macOS. It takes three things and keeps them in
+`~/.tonable/sounds.db`:
+
+- The maker's tags. Live has them in the database of its browser, Kontakt in its own
+  one, synth presets in the `.nksf` file.
+- What each library was made for. This comes with Tonable (`src/tonable/sounds.json`).
+- The short recording that the maker ships next to most sounds. Tonable
+  measures how bright, low and wide it is and how fast it starts. For a sound without a
+  recording, you can put your own in `~/.tonable/previews`, with the name of the preset
+  file and `.wav`.
+
+With the sound model (`tonable models`) `choose_sound` also finds similar sounds
+(`like`). If you stop the command, the next run continues.
+
+Tonable trains nothing on the recordings, and the catalogue stays on your computer. The
+[Native Instruments licence](https://www.native-instruments.com/pages/end-user-license-agreements)
+(3.1) forbids to use its products for training AI and for data mining. Measuring the
+recordings may count as data mining too, so read the licence before you run the command.
+
+A preset saved from Kontakt is found when its file name is `<sound> (Kontakt <library>
+<type>).vstpreset`, with the sound's name as Kontakt shows it.
+
+Numbers and tags do not say if a sound is good. Save the user's opinion with `taste` and
+`sound`: then this sound and very similar ones move up or down.
 
 | `configure_device` | *New.* Device-specific settings and actions that are not parameters; call it with only a target to list what that device offers |
 

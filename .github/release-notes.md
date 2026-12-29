@@ -1,4 +1,4 @@
-Tonable connects a local MCP client to Ableton Live 12.4+ through 35 tools.
+Tonable connects a local MCP client to Ableton Live 12.4+ through 36 tools.
 
 New in 0.9.0: presets of Native Instruments synths, and plug-in presets in general.
 
@@ -37,7 +37,7 @@ add `--reload`.
 
 CI checks Python 3.11 and 3.13 on Linux and macOS, builds and validates both
 archives, tests the extracted source, and checks installation and discovery of
-35 MCP tools outside the checkout. These are synthetic tests; they do not replace
+36 MCP tools outside the checkout. These are synthetic tests; they do not replace
 manual checks in a disposable Live Set. The Live workflow is validated on macOS;
 Windows Live support remains unverified.
 
