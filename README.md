@@ -189,9 +189,10 @@ For unattended removal, use `tonable uninstall --user-library PATH --yes`.
 The Remote Script binds only to `127.0.0.1` on an OS-assigned port. It generates a
 random access key and writes `~/.tonable/session.json` with owner-only permissions.
 Your taste profile is saved in `~/.tonable/taste.json`, also with owner-only
-permissions; you can edit or delete it. Tonable itself has no hosted service and
+permissions; you can edit or delete it. So is the journal of your drafts, their sounds
+and your opinions on them, in `~/.tonable/drafts.json`. Tonable itself has no hosted service and
 requires no API key. Your MCP client may send tool results, including Set names, preset
-paths and your taste profile, to its model provider.
+paths, your taste profile and your opinions on drafts, to its model provider.
 The optional sound models are downloaded from Hugging Face into `~/.tonable/models` and
 the Hugging Face cache; your audio stays on your computer.
 Never share the session file or commit local reports without reviewing them.

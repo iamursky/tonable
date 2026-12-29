@@ -137,19 +137,23 @@ def remove(number):
 
 
 def _save(entries):
-    """Replace the file in one step, readable by its owner only."""
+    write(PATH, {"entries": entries})
+
+
+def write(path, data):
+    """Replace a JSON file in one step, readable by its owner only."""
     temporary = None
     try:
-        PATH.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
         # mkstemp creates the file with owner-only access.
-        handle, temporary = tempfile.mkstemp(prefix="taste-", dir=PATH.parent)
+        handle, temporary = tempfile.mkstemp(prefix=f"{path.stem}-", dir=path.parent)
         with os.fdopen(handle, "w", encoding="utf-8") as file:
-            json.dump({"entries": entries}, file, ensure_ascii=False, indent=2)
-        os.replace(temporary, PATH)
+            json.dump(data, file, ensure_ascii=False, indent=2)
+        os.replace(temporary, path)
     except OSError as err:
         if temporary:
             Path(temporary).unlink(missing_ok=True)
-        raise TasteError(f"cannot write {PATH}: {err}") from None
+        raise TasteError(f"cannot write {path}: {err}") from None
 
 
 def profile():

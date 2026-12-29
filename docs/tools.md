@@ -166,7 +166,7 @@ not from a probe.
 | Tool | Purpose |
 |---|---|
 | `music_guide` | Short production guides: `workflow`, `drums`, `harmony`, `melody_bass`, `sound`, `arrangement`, `mix`, `genres`, `songs`: numbers measured in real songs per `genre`, and `taste`; works without Live |
-| `taste` | Read, add or remove notes about what the user likes, dislikes and names as a reference track; works without Live |
+| `taste` | Read, add or remove notes about what the user likes, dislikes and names as a reference track; write down the sounds of a draft and tie opinions to them; works without Live |
 | `listen` | Record the Main output in real time and measure loudness, true peak, frequency bands, stereo and each 8 bars; `measure` does the same for an audio clip, such as a reference track |
 | `review_music` | Check MIDI in Session or Arrangement: flat velocity, equal bars, close chords in the low register, chord jumps, notes outside a given `key`, shared low end, sections without change; with `genre`, bass and melody parts that differ from most songs |
 
@@ -184,6 +184,17 @@ user's own words, what they were about, and separately the assistant's guess abo
 cause. `music_guide` puts the whole profile before `workflow` and a one-line reminder
 before the other topics, so the assistant sees it before it writes. The profile holds
 up to 60 notes. It does not change what `review_music` checks.
+
+The journal of drafts is `~/.tonable/drafts.json`, also only on the user's computer. The
+profile is text for the assistant; the journal is data to learn from later, and Tonable
+itself trains nothing on it. `taste` with `action=draft` reads a saved `.als` file: which
+presets and samples each audible track plays, with which effects, and when. An opinion
+saved with `draft` is then tied to the tracks in `parts`, to everything that plays
+at `at`, or to the whole draft. `subject` tells a complaint about the sound from one about
+the notes or the mix. A draft that has opinions keeps its sounds: a changed Set needs a
+new name. Limits: only the timeline is read, not Session clips; one tempo is assumed;
+changes inside a preset and volume automation are not recorded; an instrument built by hand is known only by
+its samples.
 
 `listen` is for what Live cannot export: `start` adds an audio track `Tonable listen`
 with input Resampling, records the Main output into its first slot and plays out loud.

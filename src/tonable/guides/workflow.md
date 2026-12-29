@@ -24,7 +24,8 @@ Work in this order. Finish one step before you start the next.
     sound: Live plays out loud, so tell the user first. Then ask the user to
     listen. Numbers do not show if it is good: ask about 2-3 exact places, for example "is
     the bass too loud in bars 33-48?" Save the answer with taste, in the user's words,
-    and for a complaint the fitting number from study (measure, value, at).
+    and for a complaint the fitting number from study (measure, value, at). Before that,
+    ask for Cmd+S and call taste action=draft: it writes down the sounds of this draft.
 
 Rules that prevent weak results:
 - Do not stop at a loop when the user asked for a track.
