@@ -39,7 +39,19 @@ def track(name, clips, devices="", tag="MidiTrack", on="true", group="-1"):
     )
 
 
-def clip(start, end, tag="MidiClip", inside="<MidiNoteEvent/>", disabled="false"):
+def note(at, length, on="true"):
+    return f'<MidiNoteEvent Time="{at}" Duration="{length}" IsEnabled="{on}"/>'
+
+
+def loop(start, end, skip=0, on="true"):
+    return (
+        f'<Loop><LoopStart Value="{start}"/><LoopEnd Value="{end}"/>'
+        f'<StartRelative Value="{skip}"/><LoopOn Value="{on}"/></Loop>'
+    )
+
+
+def clip(start, end, tag="MidiClip", inside=None, disabled="false"):
+    inside = note(0, 500) if inside is None else inside
     return (
         f'<{tag}><CurrentStart Value="{start}"/><CurrentEnd Value="{end}"/>'
         f'<Disabled Value="{disabled}"/>{inside}</{tag}>'
@@ -270,3 +282,22 @@ def test_the_tool_refuses_a_loose_opinion_and_saves_nothing(song):
                 "taste", **{"action": "add", "kind": "dislike", "words": "x"} | extra
             )
     assert taste.load() == [] and drafts.load()["opinions"] == []
+
+
+@pytest.mark.parametrize(
+    ("inside", "plays"),
+    [
+        # Clip from beat 40 to 80, so from 20 to 40 seconds.
+        (note(0, 4) + note(20, 4), [[20, 22], [30, 32]]),
+        (note(0, 4, on="false") + note(20, 40), [[30, 40]]),
+        (loop(0, 16) + note(0, 4) + note(16, 4), [[20, 22], [28, 30], [36, 38]]),
+        (loop(0, 16, skip=2) + note(0, 4), [[20, 21], [27, 29], [35, 37]]),
+        (loop(8, 48, on="false") + note(0, 4) + note(8, 4), [[20, 22]]),
+        (note(0, 1) + note(4, 1), [[20, 22.5]]),
+    ],
+)
+def test_a_part_plays_only_where_its_notes_are_on(tmp_path, inside, plays):
+    path = write_set(
+        tmp_path / "a.als", track("Bass", clip(40, 80, inside=inside), BASS)
+    )
+    assert drafts.read_set(path)["parts"][0]["plays"] == plays

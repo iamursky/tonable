@@ -19,6 +19,7 @@ from tonable.taste import TasteError, seconds, write
 
 PATH = Path("~/.tonable/drafts.json").expanduser()
 MAX_SAMPLES = 32  # of an instrument built by hand
+REST = 2.0  # seconds; a longer one ends a span
 KINDS = ("like", "dislike")
 # What an opinion is about. A complaint about the notes says nothing about the sound.
 SUBJECTS = ("sound", "notes", "mix")
@@ -76,7 +77,7 @@ def read_set(file, starts_at=0.0, ends_at=math.inf):
             continue
         clips = _clips(track)
         beat = 60 / tempo
-        clips = [c for c in clips if _between(c, beat, starts_at, ends_at)]
+        clips = [c for c in clips if _spans([c], beat, starts_at, ends_at)]
         plays = _spans(clips, beat, starts_at, ends_at)
         sounds, effects = _devices(track)
         if track.tag == "AudioTrack":
@@ -120,22 +121,44 @@ def _clips(track):
     ]
 
 
-def _between(clip, beat, starts_at, ends_at):
+def _heard(clip):
+    """[(begin, end)] in beats of the Set: the notes that are on, or the audio clip."""
     begin, end = (float(_value(clip, f"Current{side}")) for side in ("Start", "End"))
-    return begin * beat < ends_at and end * beat > starts_at
+    if clip.tag == "AudioClip":
+        return [(begin, end)]
+    first, last, skip = (
+        float(_value(clip, f"Loop/{name}") or 0)
+        for name in ("LoopStart", "LoopEnd", "StartRelative")
+    )
+    length = last - first
+    looped = _value(clip, "Loop/LoopOn") == "true" and length > 0
+    out = []
+    for note in clip.iter("MidiNoteEvent"):
+        if note.get("IsEnabled") == "false":
+            continue
+        at = float(note.get("Time")) - first
+        if looped and not 0 <= at < length:
+            continue
+        at += begin - skip
+        while at < end:
+            stop = min(at + float(note.get("Duration")), end)
+            if stop > begin:
+                out.append((max(at, begin), stop))
+            if not looped:
+                break
+            at += length
+    return out
 
 
 def _spans(clips, beat, starts_at, ends_at):
+    """When the clips sound, in seconds of the recording; short rests are left out."""
     out = []
-    for begin, end in sorted(
-        (float(_value(c, "CurrentStart")), float(_value(c, "CurrentEnd")))
-        for c in clips
-    ):
-        begin = round(max(0.0, begin * beat - starts_at), 2)
+    for begin, end in sorted(span for clip in clips for span in _heard(clip)):
+        begin = round(max(begin * beat - starts_at, 0.0), 2)
         end = round(min(end * beat, ends_at) - starts_at, 2)
         if end <= begin:
             continue
-        if out and begin <= out[-1][1] + 0.05:
+        if out and begin <= out[-1][1] + REST:
             out[-1][1] = max(out[-1][1], end)
         else:
             out.append([begin, end])
