@@ -56,9 +56,9 @@ def choose_sound(
     Use it before find_in_library when a part needs an instrument: names say little.
     Translate the user's wish into words from the list. At most two sounds come from one
     library. measured_as: true by measurement, not by the maker's tag. not_really: a
-    wanted word that does not fit. own_rhythm: it plays patterns by itself. play: how to
-    play it. Sounds the user liked or disliked move up or down. Works without Live;
-    `tonable learn-sounds` builds the catalogue.
+    wanted word that does not fit. no_tag: the maker does not say. own_rhythm: it plays
+    patterns by itself. play: how to play it. Sounds the user liked or disliked move up
+    or down. Works without Live; `tonable learn-sounds` builds the catalogue.
     """
     from tonable import sounds  # needs numpy, which the server starts without
 

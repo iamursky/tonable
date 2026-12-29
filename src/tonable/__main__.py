@@ -33,7 +33,7 @@ def main(argv=None) -> int:
     importer.add_argument("--dry-run", action="store_true", help="Count only")
     learner = commands.add_parser(
         "learn-sounds",
-        help="Study the sounds of Live, Packs and plug-ins, so the assistant can choose among them",
+        help="Study the sounds of Live, Packs and plug-ins for choose_sound",
     )
     learner.add_argument("--user-library", type=Path, help="User Library root folder")
     learner.add_argument(
