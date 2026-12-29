@@ -9,17 +9,19 @@ memory. The journal is ~/.tonable/drafts.json and never goes into the package.
 import gzip
 import json
 import math
-import os
-import tempfile
+import re
 import xml.etree.ElementTree as ET
 from datetime import date, datetime
 from pathlib import Path
 
-from tonable.taste import TasteError, seconds
+from tonable.soundbook import KNOWLEDGE
+from tonable.taste import TasteError, seconds, write
 
 PATH = Path("~/.tonable/drafts.json").expanduser()
 MAX_SAMPLES = 32  # of an instrument built by hand
 KINDS = ("like", "dislike")
+# What an opinion is about. A complaint about the notes says nothing about the sound.
+SUBJECTS = ("sound", "notes", "mix")
 # Containers and synths that make sound; everything else on a track is an effect.
 INSTRUMENTS = {
     "InstrumentGroupDevice",
@@ -237,23 +239,8 @@ def _valid_opinion(opinion):
         and all(isinstance(opinion.get(k), str) for k in ("draft", "words"))
         and isinstance(opinion.get("parts", []), list)
         and isinstance(opinion.get("at", ""), str)
+        and opinion.get("subject", "") in ("", *SUBJECTS)
     )
-
-
-def _write(data):
-    """Replace the file in one step, readable by its owner only."""
-    temporary = None
-    try:
-        PATH.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-        # mkstemp creates the file with owner-only access.
-        handle, temporary = tempfile.mkstemp(prefix="drafts-", dir=PATH.parent)
-        with os.fdopen(handle, "w", encoding="utf-8") as file:
-            json.dump(data, file, ensure_ascii=False, indent=1)
-        os.replace(temporary, PATH)
-    except OSError as err:
-        if temporary:
-            Path(temporary).unlink(missing_ok=True)
-        raise TasteError(f"cannot write {PATH}: {err}") from None
 
 
 def save(draft, file, genre="", starts_at="", ends_at="", day=None):
@@ -294,12 +281,13 @@ def save(draft, file, genre="", starts_at="", ends_at="", day=None):
             )
         else:
             entry["draft"] = old["draft"]
-    _write({**data, "drafts": [*others, entry]})
+    write(PATH, {**data, "drafts": [*others, entry]})
     return entry
 
 
-def judge(draft, kind, words, parts=(), at="", day=None):
-    """Tie the user's words to a saved draft, to parts of it or to a moment."""
+def judge(draft, kind, words, parts=(), at="", subject="", sound="", day=None):
+    """Tie the user's words to a saved draft, to parts of it or to a moment. `sound`
+    is a preset: the parts that play it are taken."""
     words = " ".join(words.split())
     if not words:
         raise TasteError("words is empty: give what the user said")
@@ -312,6 +300,16 @@ def judge(draft, kind, words, parts=(), at="", day=None):
     if wrong:
         have = ", ".join(names.values())
         raise TasteError(f"{known['draft']} has no part {wrong[0]!r}; it has: {have}")
+    if sound and not parts:
+        parts = [
+            p["part"]
+            for p in known["parts"]
+            if any(s["sound"] == sound for s in p["sounds"])
+        ]
+        if not parts:
+            raise TasteError(f"{known['draft']} does not play {sound}; give parts")
+    if subject not in ("", *SUBJECTS):
+        raise TasteError(f"subject is one of: {', '.join(SUBJECTS)}")
     at = at.strip()
     if at:
         seconds(at)
@@ -321,13 +319,14 @@ def judge(draft, kind, words, parts=(), at="", day=None):
         "words": words,
         **({"parts": [names[p.strip().casefold()] for p in parts]} if parts else {}),
         **({"at": at} if at else {}),
+        **({"subject": subject} if subject else {}),
     }
     for old in data["opinions"]:
         if {k: v for k, v in old.items() if k not in ("id", "date")} == opinion:
             return old
     number = max((o["id"] for o in data["opinions"]), default=0) + 1
     opinion = {"id": number, "date": day or date.today().isoformat(), **opinion}
-    _write({**data, "opinions": [*data["opinions"], opinion]})
+    write(PATH, {**data, "opinions": [*data["opinions"], opinion]})
     return opinion
 
 
@@ -337,7 +336,7 @@ def forget(number):
     for opinion in data["opinions"]:
         if opinion["id"] == number:
             rest = [o for o in data["opinions"] if o is not opinion]
-            _write({**data, "opinions": rest})
+            write(PATH, {**data, "opinions": rest})
             return opinion
     raise TasteError(f"there is no opinion {number}")
 
@@ -371,11 +370,26 @@ def about(opinion, draft):
     return "draft", draft["parts"]
 
 
+def roles_of(part, sound):
+    """The jobs of a sound in this track, in the words of choose_sound, best guess
+    first: from the names of the part, of the sound and of its folder."""
+    texts = [part, sound["name"], Path(sound["sound"]).parent.name]
+    return list(
+        dict.fromkeys(
+            role
+            for text in texts
+            for role, pattern in KNOWLEDGE["roles"].items()
+            if re.search(pattern, text, re.IGNORECASE)
+        )
+    )
+
+
 def examples():
     """What a model can learn from: one row per opinion and sound.
 
     among is how many sounds share the opinion: with 1 it is about this very sound,
-    with 15 it says little about each of them. Rows of one `opinion` belong together:
+    with 15 it says little about each of them. subject: "sound", "notes", "mix" or
+    "" for unclear or everything. Rows of one `opinion` belong together:
     never put them on both sides of a train and test split."""
     data = load()
     drafts = {d["draft"]: d for d in data["drafts"]}
@@ -392,12 +406,14 @@ def examples():
                     "opinion": opinion["id"],
                     "kind": opinion["kind"],
                     "words": opinion["words"],
+                    "subject": opinion.get("subject", ""),
                     "scope": scope,
                     "among": len(rows),
                     "sound": sound["sound"],
                     "name": sound["name"],
                     "samples": sound.get("samples", []),
                     "part": part["part"],
+                    "roles": roles_of(part["part"], sound),
                     "effects": part.get("effects", []),
                     "draft": draft["draft"],
                     "genre": draft.get("genre", ""),
@@ -407,10 +423,11 @@ def examples():
     return out
 
 
-def summary():
-    """The journal in short, for the model."""
+def summary(name=""):
+    """The journal in short, for the model; one draft of it if `name` is given."""
     data = load()
     rows = examples()
+    wanted = [_find(data, name)] if name.strip() else data["drafts"]
     return {
         "drafts": [
             {
@@ -423,7 +440,7 @@ def summary():
                     if o["draft"] == d["draft"]
                 ],
             }
-            for d in data["drafts"]
+            for d in wanted
         ],
         "opinions": len(data["opinions"]),
         "opinions_about_one_sound": len(

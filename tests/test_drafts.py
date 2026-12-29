@@ -5,8 +5,10 @@ import json
 import stat
 
 import pytest
+from mcp.server.fastmcp.exceptions import ToolError
+from test_integration import run_tool
 
-from tonable import drafts
+from tonable import drafts, taste
 from tonable.taste import TasteError
 
 LIBRARY = "/Users/me/Music/Ableton/User Library/Presets/Instruments"
@@ -202,3 +204,69 @@ def test_the_journal_is_private_and_never_replaced_when_broken(song):
         with pytest.raises(TasteError):
             drafts.save("Song 2", song)
         assert drafts.PATH.read_text(encoding="utf-8") == content
+
+
+def test_the_taste_tool_ties_an_opinion_to_a_draft(song):
+    saved = run_tool(
+        "taste", action="draft", draft="Song 1", set_file=str(song), genre="techno"
+    )
+    assert [p["part"] for p in saved["draft"]["parts"]] == [
+        "Bass",
+        "Drums",
+        "Keys",
+        "FX",
+    ]
+    answer = run_tool(
+        "taste",
+        action="add",
+        kind="dislike",
+        words="убери",
+        draft="Song 1",
+        parts="Drums, FX",
+        at="0:20",
+        subject="sound",
+    )
+    assert answer["saved"]["about"] == "Song 1, Drums, FX, 0:20"
+    assert answer["draft_opinion"]["parts"] == ["Drums", "FX"]
+    rows = drafts.examples()
+    assert [(r["part"], r["subject"], r["among"]) for r in rows] == [
+        ("Drums", "sound", 2),
+        ("FX", "sound", 2),
+    ]
+    assert rows[0]["roles"] == ["drums"]
+    shown = run_tool("taste", draft="song 1")["drafts"]
+    assert [d["opinions"][0]["words"] for d in shown] == ["убери"]
+    # The note may go to make room; what was learned about the sounds stays.
+    run_tool("taste", action="remove", id="1")
+    assert len(drafts.examples()) == 2
+    run_tool("taste", action="remove", id="d1")
+    assert drafts.examples() == []
+
+
+def test_an_opinion_on_a_preset_finds_its_part(song):
+    drafts.save("Song 1", song)
+    kit = "Packs/Session Drums/Drums/Loud.adg"
+    said = {"action": "add", "kind": "like", "words": "огонь", "draft": "Song 1"}
+    answer = run_tool("taste", **said, sound=kit)
+    assert answer["draft_opinion"]["parts"] == ["Drums"]
+    assert taste.sounds() == [(kit, True)]
+    with pytest.raises(ToolError, match="does not play"):
+        run_tool("taste", **said, sound="Packs/Other.adg")
+
+
+def test_the_tool_refuses_a_loose_opinion_and_saves_nothing(song):
+    drafts.save("Song 1", song)
+    for extra, error in (
+        ({"parts": "Drums"}, "need draft"),
+        ({"subject": "mix"}, "need draft"),
+        ({"at": "0:20"}, "need measure"),
+        ({"draft": "Song 2"}, "save it first"),
+        ({"draft": "Song 1", "parts": "Oboe"}, "no part"),
+        ({"draft": "Song 1", "kind": "reference"}, "only for like"),
+        ({"draft": "Song 1", "measure": "punch"}, "needs value"),
+    ):
+        with pytest.raises(ToolError, match=error):
+            run_tool(
+                "taste", **{"action": "add", "kind": "dislike", "words": "x"} | extra
+            )
+    assert taste.load() == [] and drafts.load()["opinions"] == []
