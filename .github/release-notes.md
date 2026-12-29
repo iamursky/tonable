@@ -1,19 +1,26 @@
 Tonable connects a local MCP client to Ableton Live 12.4+ through 36 tools.
 
-New in 0.9.0: presets of Native Instruments synths, and plug-in presets in general.
+New in 0.10.0: Tonable chooses sounds for a job, and keeps a journal of your drafts.
 
-- The new command `tonable import-nks` writes the factory presets of Native Instruments
-  synths into your User Library as `.vstpreset` files, so `find_in_library` and
-  `load_device` can use them. `--dry-run` only shows the count. It never changes existing
-  files.
-- `find_in_library` finds `.vstpreset` files and shows each preset once.
-- `load_device` no longer warns when a preset goes into the plug-in that is already on the
-  track. The answer has `kept_device`: only the sound changed.
+- The new tool `choose_sound` takes a role (bass, pad, riser), a genre and words such as
+  dark or soft, and returns the best sounds of Live, its Packs and your Native Instruments
+  presets, with the reasons. It can also find sounds similar to another one.
+- The new command `tonable learn-sounds` (macOS) builds the catalogue for it from the
+  makers' tags and from simple measurements of the short recordings that come with the
+  sounds. Run it once, and again after you add presets or Packs. The catalogue stays on
+  your computer.
+- `taste` can keep an opinion about one sound: `choose_sound` then moves it up or down.
+- `taste` with `action=draft` writes down which sounds a saved Live Set plays, and ties
+  your words about the draft to them. The journal stays on your computer.
 
-Checked in real Live 12.4.17 on macOS with Massive X, Absynth 6 and SuperStarSaw: 781
-presets imported, 36 of them loaded and played. Massive, Battery and Kontakt keep sounds in
-other formats, so the command does not import them. See
-[the tools page](https://github.com/iamursky/tonable/blob/v0.9.0/docs/tools.md#presets-of-native-instruments-synths).
+Read the licence of your sounds before you run `learn-sounds`. The Native Instruments
+licence (3.1) forbids data mining and training AI with its products. Tonable trains
+nothing, but measuring the recordings may count as data mining. See
+[the tools page](https://github.com/iamursky/tonable/blob/v0.10.0/docs/tools.md#choosing-a-sound).
+
+Checked with 20,270 sounds on one Mac; two chosen sounds were loaded and played in Live
+12.4.17. Nobody has judged the choice by ear. The journal was read from 19 real Sets, but
+not from a Set with Kontakt.
 
 **Update both parts.** The Remote Script must have the same version as the package: after
 you install the new package, run `tonable install --replace` and restart Live. Coming from
