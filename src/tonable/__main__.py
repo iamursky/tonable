@@ -19,6 +19,18 @@ def main(argv=None) -> int:
     commands.add_parser(
         "models", help="Download the optional sound model and show what is installed"
     )
+    importer = commands.add_parser(
+        "import-nks",
+        help="Add Native Instruments synth presets (.nksf) to the User Library",
+    )
+    importer.add_argument(
+        "folders",
+        nargs="*",
+        type=Path,
+        help="Folders with .nksf files (default: where Native Access puts them)",
+    )
+    importer.add_argument("--user-library", type=Path, help="User Library root folder")
+    importer.add_argument("--dry-run", action="store_true", help="Count only")
     for name in ("install", "uninstall", "doctor"):
         command = commands.add_parser(name)
         command.add_argument(
@@ -60,6 +72,12 @@ def main(argv=None) -> int:
             return cli.models()
         if args.command == "doctor":
             return cli.doctor(library=args.user_library)
+        if args.command == "import-nks":
+            from tonable import nks
+
+            # Only adds new files, so a single library needs no confirmation.
+            library = cli.select_library(args.user_library, yes=True)
+            return nks.run(library, args.folders, dry_run=args.dry_run)
         library = cli.select_library(args.user_library, yes=args.yes or args.dry_run)
         if args.command == "install":
             cli.install(
