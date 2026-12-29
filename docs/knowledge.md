@@ -105,6 +105,9 @@ Used by `listen` study only when the user installs them; no weights are in this 
 | [HTDemucs](https://github.com/adefossez/demucs) | Split a track into parts | Code MIT; weights: no license named |
 | [CLAP, music and speech](https://huggingface.co/laion/larger_clap_music_and_speech), [ONNX copy](https://huggingface.co/Xenova/larger_clap_music_and_speech) | Similarity of style | Apache 2.0 |
 
+`choose_sound` uses CLAP too, to find similar sounds. This happens on the user's computer,
+so no tags, recordings or measurements are in this repository.
+
 Tried or read, not used:
 
 - [basic-pitch](https://github.com/spotify/basic-pitch) (Apache 2.0) for the bass line. On
@@ -114,6 +117,15 @@ Tried or read, not used:
   4.0 and need an account.
 - [MuQ](https://huggingface.co/OpenMuQ/MuQ-MuLan-large): weights are CC BY-NC 4.0, and
   CLAP already told the styles apart.
+
+## Sound libraries
+
+`src/tonable/sounds.json` says in a few words what each Native Instruments library and
+each Ableton Pack is and which genres it is for. The facts come from the product pages on
+[native-instruments.com](https://www.native-instruments.com/) and
+[ableton.com](https://www.ableton.com/en/packs/), read on 29 December 2026 and told in
+our own words. The pages of Absynth, Massive X and Orchestral Mallets could not be
+read, so these lines are general knowledge, and so is the line about Live's own library. The lists of genres are a choice made for Tonable.
 
 ## Read, not used yet
 

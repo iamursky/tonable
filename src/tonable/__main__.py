@@ -31,6 +31,14 @@ def main(argv=None) -> int:
     )
     importer.add_argument("--user-library", type=Path, help="User Library root folder")
     importer.add_argument("--dry-run", action="store_true", help="Count only")
+    learner = commands.add_parser(
+        "learn-sounds",
+        help="Study the sounds of Live, Packs and plug-ins for choose_sound",
+    )
+    learner.add_argument("--user-library", type=Path, help="User Library root folder")
+    learner.add_argument(
+        "--again", action="store_true", help="Listen to every recording again"
+    )
     for name in ("install", "uninstall", "doctor"):
         command = commands.add_parser(name)
         command.add_argument(
@@ -78,6 +86,12 @@ def main(argv=None) -> int:
             # Only adds new files, so a single library needs no confirmation.
             library = cli.select_library(args.user_library, yes=True)
             return nks.run(library, args.folders, dry_run=args.dry_run)
+        if args.command == "learn-sounds":
+            from tonable import sounds
+
+            # Only reads the library; the catalogue is in ~/.tonable.
+            library = cli.select_library(args.user_library, yes=True)
+            return sounds.run(library, again=args.again)
         library = cli.select_library(args.user_library, yes=args.yes or args.dry_run)
         if args.command == "install":
             cli.install(

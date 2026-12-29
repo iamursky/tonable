@@ -4,7 +4,7 @@
 
 Tonable connects a local MCP assistant to **Ableton Live 12.4+**. Read a Live Set,
 load devices and presets, write MIDI notes, shape automation and arrange scenes
-through 35 tools. Tonable runs on your Mac: the assistant starts an MCP server over
+through 36 tools. Tonable runs on your Mac: the assistant starts an MCP server over
 stdio, and a Remote Script executes commands inside Live.
 
 Version **0.9.0**. The tools were exercised in Live **12.4.16**, including most of
