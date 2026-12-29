@@ -138,8 +138,9 @@ def find_in_library(
         Field(description="Walk the browser again after adding presets or packs."),
     ] = False,
 ) -> dict:
-    """Search Live's browser: devices, presets (.adg, .adv) and samples in the
-    Core Library, Packs and User Library. Returns paths for load_device.
+    """Search Live's browser: devices, presets (.adg, .adv, .vstpreset) and
+    samples in the Core Library, Packs and User Library, and plug-ins. Returns paths
+    for load_device.
 
     The first search walks the whole browser (about 5 s, Live pauses briefly); later
     ones are instant. Exact names come first. Places are not searchable: Live does
@@ -175,7 +176,8 @@ def load_device(
 
     Built-in devices go exactly at index. Presets load like a drag from the
     browser: an instrument replaces the track's instrument (the answer names what
-    it replaced). A file outside the User Library and Packs is refused with a hint
+    it replaced; kept_device means only the sound of the same plug-in changed). A
+    file outside the User Library and Packs is refused with a hint
     to move it into the User Library. Live selects the track it loads onto.
     """
     return call(

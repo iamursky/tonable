@@ -1,16 +1,19 @@
 Tonable connects a local MCP client to Ableton Live 12.4+ through 35 tools.
 
-Fixed in 0.8.2: two measures of `listen` with `action=study`.
+New in 0.9.0: presets of Native Instruments synths, and plug-in presets in general.
 
-- `punch_db` and the drop entry no longer depend on the sample rate. A 48 kHz file had a
-  punch 0.4 to 0.7 dB higher than the same sound at 44.1 kHz.
-- With `separate`, the tail of a kick no longer counts as a second kick in the drum
-  pattern.
+- The new command `tonable import-nks` writes the factory presets of Native Instruments
+  synths into your User Library as `.vstpreset` files, so `find_in_library` and
+  `load_device` can use them. `--dry-run` only shows the count. It never changes existing
+  files.
+- `find_in_library` finds `.vstpreset` files and shows each preset once.
+- `load_device` no longer warns when a preset goes into the plug-in that is already on the
+  track. The answer has `kept_device`: only the sound changed.
 
-If you saved such numbers in the taste profile from 48 kHz files, measure them again.
-Tried on finished tracks and drafts, not in Live. For the larger changes read the
-[0.8.0 notes](https://github.com/iamursky/tonable/releases/tag/v0.8.0) and the
-[0.8.1 notes](https://github.com/iamursky/tonable/releases/tag/v0.8.1).
+Checked in real Live 12.4.17 on macOS with Massive X, Absynth 6 and SuperStarSaw: 781
+presets imported, 36 of them loaded and played. Massive, Battery and Kontakt keep sounds in
+other formats, so the command does not import them. See
+[the tools page](https://github.com/iamursky/tonable/blob/v0.9.0/docs/tools.md#presets-of-native-instruments-synths).
 
 **Update both parts.** The Remote Script must have the same version as the package: after
 you install the new package, run `tonable install --replace` and restart Live. Coming from

@@ -68,7 +68,29 @@ Read addresses again after inserting, moving or deleting objects.
 The first library search walks and caches the browser; it took about five seconds
 in an earlier Live 12.4.16 run. Timing depends on installed content. Built-in
 devices accept a position; presets load through the browser. Loading an instrument
-can replace the existing instrument, which is reported in `replaced`.
+can replace the existing instrument, which is reported in `replaced`. A preset for
+the plug-in that is already on the track changes only its sound: the answer then has
+`preset` and `kept_device`.
+
+### Presets of Native Instruments synths
+
+Live's browser does not show the factory presets of Native Instruments synths (`.nksf`
+files). This command writes each one as a `.vstpreset` into the User Library:
+
+```sh
+tonable import-nks --dry-run
+tonable import-nks
+```
+
+It looks in `/Library/Application Support/Native Instruments` on macOS; for another
+place or system, give the folder. The files go to `Presets/Instruments/NKS/<plug-in>`,
+with the type in the name, so `find_in_library` finds "massive x bass" (once with
+`refresh`). Existing files are never changed. In Live, turn on the VST3 folders in
+Settings -> Plug-Ins first.
+
+Checked with Massive X, Absynth 6 and SuperStarSaw. Massive, Battery and Kontakt keep
+sounds in other formats. For those, choose the sound in the plug-in once and save it
+with the disk icon in the device's title bar; `load_device` loads it from then on.
 
 | `configure_device` | *New.* Device-specific settings and actions that are not parameters; call it with only a target to list what that device offers |
 

@@ -41,7 +41,9 @@ KINDS = {
     "pack": "Packs",
     "user_library": "User Library",
 }
-SUFFIXES = (".adg", ".adv", ".amxd", ".aupreset", ".fxp")
+SUFFIXES = (".adg", ".adv", ".amxd", ".aupreset", ".fxp", ".vstpreset")
+# Presets of plug-ins: Live lists them in their folder and again under the plug-in.
+PLUGIN_PRESETS = (".aupreset", ".fxp", ".vstpreset")
 # Live Sets in packs (demo songs) are loadable but not onto a track.
 SETS = (".als",)
 # This file is <User Library>/Remote Scripts/Tonable/library.py once installed.
@@ -123,6 +125,8 @@ def find_in_library(p):
         seen.add(key)
         rank = 0 if name == plain(query) else 1 if name.startswith(words[0]) else 2
         hits.append((rank, len(path), path, item))
+    filed = {h[3].name for h in hits if not h[2].startswith("Plug-ins/")}
+    hits = [h for h in hits if not (_under_plugin(h[2]) and h[3].name in filed)]
     hits.sort(key=lambda h: (h[0], h[1], h[2]))
     shown = [
         {"name": item.name, "path": path, "kind": _item_kind(item)}
@@ -157,6 +161,7 @@ def load_device(song, p):
     if not 0 <= position <= len(before):
         raise CommandError("bad_params", f"index must be 0-{len(before)}")
 
+    item = None
     with undo_step(song):
         how = _insert_native(holder, item_ref, position)
         if how is None:
@@ -180,6 +185,13 @@ def load_device(song, p):
         if changed:
             new = changed
             replaced = before_names[changed[0]][0]
+    same_plugin = False
+    if not new and item is not None:
+        # A preset for the plug-in that is already there: Live keeps the device and
+        # its name, and changes only the sound.
+        plugin = _plugin_of(item)
+        new = [i for i, d in enumerate(after) if plugin and _shown_class(d) == plugin]
+        same_plugin = bool(new)
     if not new:
         return {
             "loaded": item_ref,
@@ -190,11 +202,31 @@ def load_device(song, p):
     out = {"loaded": after[new[0]].name, "how": how, "path": device_path}
     if replaced:
         out["replaced"] = replaced
+    if same_plugin:
+        out["preset"] = item.name
+        out["kept_device"] = True
     info = reading.read_device(song, device_path)
     if "macros" in info:
         out["macros"] = [m["name"] for m in info["macros"]]
     out["note"] = "Live selects the track it loads onto"
     return out
+
+
+def _under_plugin(path):
+    return path.startswith("Plug-ins/") and path.casefold().endswith(PLUGIN_PRESETS)
+
+
+def _plugin_of(item):
+    """The plug-in a preset belongs to: Live lists the preset under it as well."""
+    for _, path, other in index():
+        if other.name == item.name and _under_plugin(path):
+            return path.split("/")[-2]
+    return None
+
+
+def _shown_class(device):
+    """The plug-in's own name, also after the user renamed the device."""
+    return getattr(device, "class_display_name", None) or device.name
 
 
 def _insert_native(holder, name, position):
@@ -239,6 +271,13 @@ def _by_file(file_path, refresh):
         for _, path, item in items:
             if [plain(s) for s in path.split("/")] == wanted:
                 return item
+        if not refresh:  # a new file: the kept list may be older
+            return _by_file(file_path, True)
+        raise CommandError(
+            "not_listed",
+            f"Live's browser does not show {file_path} yet: Live is still reading new "
+            "files. Try again in a minute.",
+        )
     for _, path, item in items:
         parts = [plain(s) for s in path.split("/")]
         if parts[0] == "packs":
@@ -270,6 +309,10 @@ def _unique(items, name, shown):
             matches.setdefault(_identity(item, path), (path, item))
     if not matches:
         raise CommandError("not_found", f"nothing named {shown!r} in the library")
+    # A plug-in's preset in the User Library is listed under the plug-in as well.
+    own = [m for m in matches.values() if not _under_plugin(m[0])]
+    if len(own) == 1 and own[0][0].casefold().endswith(PLUGIN_PRESETS):
+        return own[0][1]
     # The category views (Instruments, Sounds...) list the Core Library and the
     # packs again, with a FileId in the uri. One FileId item plus same-named items
     # under Packs is one file seen twice.

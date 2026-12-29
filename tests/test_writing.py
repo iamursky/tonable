@@ -277,6 +277,75 @@ def test_two_different_files_are_ambiguous():
     assert "Sounds/A/Pad.adg" in str(err.value)
 
 
+def plugin_library():
+    """A preset of a plug-in, as Live 12.4.17 lists it: twice."""
+    name = "Avalon (SuperStarSaw Bass).vstpreset"
+    return [
+        ("Plug-ins", "Plug-ins/NI/SuperStarSaw", item("SuperStarSaw", "Plugins#S")),
+        (
+            "Plug-ins",
+            f"Plug-ins/NI/SuperStarSaw/{name}",
+            item(name, "query:Plugins#VST3:NI:SuperStarSaw:FileId_45291"),
+        ),
+        (
+            "User Library",
+            f"User Library/Presets/{name}",
+            item(name, "query:UserLibrary#Presets:Avalon.vstpreset"),
+        ),
+    ]
+
+
+def test_a_plugin_preset_is_found_once(monkeypatch):
+    items = plugin_library()
+    monkeypatch.setattr(library, "index", lambda refresh=False: items)
+    monkeypatch.setitem(library._cache, "items", items)
+    out = library.find_in_library({"query": "avalon"})
+    assert [r["path"] for r in out["results"]] == [items[2][1]]
+    assert out["results"][0]["kind"] == "preset"
+    out = library.find_in_library({"query": "avalon", "kind": "plugin"})
+    assert [r["path"] for r in out["results"]] == [items[1][1]]
+    found = library._unique(items, "avalon (superstarsaw bass)", "Avalon")
+    assert found is items[2][2]
+
+
+def test_a_new_file_in_the_user_library_refreshes_the_list(monkeypatch, tmp_path):
+    file = tmp_path / "Presets" / "Pad.vstpreset"
+    file.parent.mkdir()
+    file.touch()
+    monkeypatch.setattr(library, "USER_LIBRARY", str(tmp_path))
+    pad = item(file.name, "query:UserLibrary#Presets:Pad.vstpreset")
+    path = f"User Library/Presets/{file.name}"
+    lists = {False: [], True: [("User Library", path, pad)]}
+    monkeypatch.setattr(library, "index", lambda refresh=False: lists[refresh])
+    assert library._by_file(str(file), False) is pad
+    lists[True] = []
+    with pytest.raises(CommandError) as err:
+        library._by_file(str(file), False)
+    assert err.value.code == "not_listed"
+
+
+def test_a_preset_for_the_same_plugin_is_no_warning(monkeypatch):
+    items = plugin_library()
+    monkeypatch.setattr(library, "index", lambda refresh=False: items)
+    s = fake_live.writable_song()
+    s.view = SimpleNamespace(selected_track=None)
+    device = fake_live.Device("My synth", "PluginDevice", 1)
+    device.class_display_name = "SuperStarSaw"
+    s.tracks[0].devices = [device]
+    loaded = []
+    browser = SimpleNamespace(load_item=loaded.append)
+    monkeypatch.setattr(library, "browser", lambda: browser)
+    out = library.load_device(s, {"target": "t0", "item": items[2][1]})
+    assert loaded == [items[2][2]]
+    assert "warning" not in out
+    assert (out["path"], out["preset"]) == ("t0/d0", items[2][2].name)
+    assert out["kept_device"] is True
+    # Another plug-in on the track: nothing changed, so the warning stays.
+    device.class_display_name = "Absynth 6"
+    out = library.load_device(s, {"target": "t0", "item": items[2][1]})
+    assert "warning" in out
+
+
 # --- arrangement ---------------------------------------------------------------------
 
 from Tonable import arrangement  # noqa: E402

@@ -1,6 +1,6 @@
 # Architecture and implementation notes
 
-This document describes Tonable 0.8.2. It replaces early planning notes with the
+This document describes Tonable 0.9.0. It replaces early planning notes with the
 implemented design. See [tools](tools.md) for the public API and
 [client setup](clients.md) for integration.
 
@@ -103,7 +103,12 @@ writes need `write: true`.
 Live's browser is indexed on first use and cached until `refresh`. The search
 returns every match unless `limit` is supplied; duplicate browser views of the
 same preset are collapsed. Native devices can be inserted at a requested index.
-Presets load through Live's browser and can replace an existing instrument.
+Presets load through Live's browser and can replace an existing instrument. Live shows
+no change when a preset goes into the plug-in that is already there, so the script takes
+the plug-in's name from the browser and looks for that device on the track.
+
+`tonable import-nks` turns NKS presets (`.nksf`) into `.vstpreset` files; the formats are
+described in `src/tonable/nks.py`. It runs outside Live and only adds files.
 
 The installer finds the newest Live preferences in `~/Library/Preferences/Ableton`
 and reads the User Library from `Library.cfg`. It replaces the Tonable Remote

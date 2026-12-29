@@ -3,7 +3,8 @@
 First look for a preset: find_in_library with the role and kind=sound or instrument, for
 example "sub bass", "pluck", "warm pad". Load it, read_device, then change a few
 parameters. Build from zero only when no preset fits. Preset names differ between
-installations: use only names that the search returned.
+installations: use only names that the search returned. `tonable import-nks` adds Native Instruments
+synth presets.
 
 Which synth:
 - Drift: simple analog sounds. Bass, warm pads, leads. The fastest to set.

@@ -32,6 +32,9 @@ else controlling Live: its undo history is shared.
 - `find_in_library`: search with and without `limit`, refresh the cache.
 - `load_device`: Reverb by name, a preset by browser path and name, and a pack
   preset by file path. A file outside supported library folders must be refused.
+- `tonable import-nks --dry-run`, then without it; `find_in_library` with `refresh`
+  shows each preset once. `load_device` two presets of one plug-in after each other: the
+  second answer has `kept_device`, no warning, and the sound changes.
 - `set_device_params`: set Release to `400 ms`, then read it back. A misspelled
   name such as `Releas` should suggest the correct parameter.
 - `write_envelope` → `read_envelope`: volume curve, macro jump and send envelope.
