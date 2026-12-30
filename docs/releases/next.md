@@ -1,26 +1,10 @@
 Tonable connects a local MCP client to Ableton Live 12.4+ through 36 tools.
 
-New in 0.10.0: Tonable chooses sounds for a job, and keeps a journal of your drafts.
+New in X.Y.Z: one sentence about the release.
 
-- The new tool `choose_sound` takes a role (bass, pad, riser), a genre and words such as
-  dark or soft, and returns the best sounds of Live, its Packs and your Native Instruments
-  presets, with the reasons. It can also find sounds similar to another one.
-- The new command `tonable learn-sounds` (macOS) builds the catalogue for it from the
-  makers' tags and from simple measurements of the short recordings that come with the
-  sounds. Run it once, and again after you add presets or Packs. The catalogue stays on
-  your computer.
-- `taste` can keep an opinion about one sound: `choose_sound` then moves it up or down.
-- `taste` with `action=draft` writes down which sounds a saved Live Set plays, and ties
-  your words about the draft to them. The journal stays on your computer.
+- What changed for the user.
 
-Read the licence of your sounds before you run `learn-sounds`. The Native Instruments
-licence (3.1) forbids data mining and training AI with its products. Tonable trains
-nothing, but measuring the recordings may count as data mining. See
-[the tools page](https://github.com/iamursky/tonable/blob/v0.10.0/docs/tools.md#choosing-a-sound).
-
-Checked with 20,270 sounds on one Mac; two chosen sounds were loaded and played in Live
-12.4.17. Nobody has judged the choice by ear. The journal was read from 19 real Sets, but
-not from a Set with Kontakt.
+What was checked, and what was not.
 
 **Update both parts.** The Remote Script must have the same version as the package: after
 you install the new package, run `tonable install --replace` and restart Live. Coming from

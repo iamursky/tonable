@@ -44,7 +44,7 @@ def main():
             "--title",
             f"Tonable {tag.removeprefix('v')}",
             "--notes-file",
-            ".github/release-notes.md",
+            f"docs/releases/{tag}.md",
             *(str(p) for p in files),
         )
     else:

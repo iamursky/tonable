@@ -34,23 +34,23 @@ through reviewed changes.
 
 ## Release a version
 
+A release note in `main` is the command to release. Nobody pushes a tag by hand, and
+no computer of the owner is needed.
+[release-from-note.yml](https://github.com/iamursky/tonable/blob/main/.github/workflows/release-from-note.yml)
+looks at each push to `main`. If `docs/releases/v<version>.md` exists for the version
+in `pyproject.toml` and that tag does not exist, it runs the complete CI workflow,
+puts the tag on that commit and starts
 [release.yml](https://github.com/iamursky/tonable/blob/main/.github/workflows/release.yml)
-runs when a `v*` tag is pushed. Manual dispatch is supported when its selected ref
-is a version tag. Dispatching it on a branch fails before publication.
+on the tag. If a check fails, there is no tag and no release.
 
-1. Update the package version in `pyproject.toml` and
-   `remote_script/Tonable/version.py`; refresh `uv.lock`. Update versioned links
-   in the README and `docs/clients.md` (check with
-   `grep -rn '<previous version>' README.md docs`), plus the release notes in
-   `.github/release-notes.md`.
-2. Merge the reviewed candidate into `main` and wait for CI to pass.
-3. Tag that exact commit with `v<version>` and push only that tag. For 0.10.0:
-
-   ```sh
-   git tag -a v0.10.0 <approved-commit> -m 'Tonable 0.10.0'
-   git push origin refs/tags/v0.10.0
-   ```
-
+1. Collect the text for the next release in `docs/releases/next.md`. This draft never
+   starts a release.
+2. In one pull request, update the package version in `pyproject.toml` and
+   `remote_script/Tonable/version.py`; refresh `uv.lock`. Update versioned links in the
+   README and `docs/clients.md` (check with `grep -rn '<previous version>' README.md
+   docs`). Copy the draft to `docs/releases/v<version>.md`, finish it there, and return
+   `next.md` to its template.
+3. Merge it into `main` when CI passes. The merge starts the release.
 4. Release checks that the tag equals the package version and its commit is on
    `main`, then runs the complete CI workflow again.
 5. The GitHub job downloads the tested wheel and sdist, calculates SHA-256 sums,
@@ -66,10 +66,47 @@ is a version tag. Dispatching it on a branch fails before publication.
    confirms discovery of all 36 tools. No registry-install claim relies only on
    a successful upload response.
 
+`release.yml` is started explicitly because a tag made with `GITHUB_TOKEN` does not
+start workflows by itself. It runs on the tag, not on `main`: PyPI trusts only
+`release.yml` with the `pypi` environment, and that environment may accept only
+version tags.
+
+A new note for a version that already has a tag or is on PyPI fails the workflow, and
+so does a note whose version differs from `pyproject.toml`. If the checks fail before
+the tag, merge a fix: the next push to `main` tries again. If `release.yml` fails after
+the tag, re-run only its failed jobs. If the package itself is wrong, issue a new version.
+
+After a release, check the GitHub release, the PyPI page and
+`uvx --python 3.11 --from 'tonable==<version>' tonable --version`, then tell the owner
+what came out.
+
 Do not move a published tag or replace release assets. Fix a released package by
 issuing a new version. After a partial workflow failure, inspect what was already
 published before retrying. PyPI version uploads are immutable; the workflow does
 not silently skip existing files.
+
+## Return to an earlier version
+
+On a computer, install the earlier version, then replace the Remote Script, because
+both parts must have the same version. For 0.9.0:
+
+```sh
+uv tool install --force --python 3.11 'tonable==0.9.0'
+tonable install --replace
+```
+
+Restart Live and the MCP client. If a client starts Tonable through `uvx`, change the
+version in its configuration too.
+
+For everyone, publish a new version: revert the bad commits in `main`, raise the
+version and add its note. For example, a broken 0.11.0 is followed by 0.11.1 with the
+code of 0.10.0. Never delete or move the tag, and never delete the PyPI files: PyPI does
+not accept the same version twice.
+
+Until the new version is out, the owner can yank the broken one in the PyPI project
+settings, so that installers skip it unless it is requested exactly. To show the
+earlier release as the latest on GitHub, run
+`gh release edit v0.10.0 --repo iamursky/tonable --latest`.
 
 ## Enable PyPI once
 
