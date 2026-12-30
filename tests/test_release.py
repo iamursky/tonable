@@ -18,6 +18,7 @@ def load_script(name):
 
 guard = load_script("check_release")
 publisher = load_script("github_release")
+starter = load_script("release_from_note")
 
 
 @pytest.mark.parametrize(
@@ -87,6 +88,7 @@ def test_new_release_is_draft_until_assets_are_attached(release_files, monkeypat
     create, publish = calls[1:]
     assert create[:2] == ("release", "create")
     assert "--draft" in create
+    assert "docs/releases/v0.5.2.md" in create
     assert any(arg.endswith(".whl") for arg in create)
     assert any(arg.endswith(".tar.gz") for arg in create)
     assert "SHA256SUMS.txt" in create
@@ -115,3 +117,138 @@ def test_changed_public_asset_is_never_replaced(release_files, monkeypatch):
     assert not any(
         call[:2] in (("release", "edit"), ("release", "upload")) for call in calls
     )
+
+
+NOTE = "docs/releases/v0.5.2.md"
+
+
+@pytest.fixture
+def release_repo(tmp_path, monkeypatch):
+    """A clone of a repository with version 0.5.2 and no note yet."""
+
+    def git(*args):
+        return subprocess.run(
+            ["git", *args], cwd=work, capture_output=True, text=True, check=True
+        ).stdout.strip()
+
+    def commit(path, text):
+        (work / path).parent.mkdir(parents=True, exist_ok=True)
+        (work / path).write_text(text)
+        before = git("rev-parse", "HEAD") if path != "pyproject.toml" else ""
+        git("add", ".")
+        git("commit", "-m", path)
+        git("push", "origin", "HEAD:main")
+        monkeypatch.setenv("BEFORE_SHA", before)
+        monkeypatch.setenv("GITHUB_SHA", git("rev-parse", "HEAD"))
+
+    work = tmp_path / "work"
+    work.mkdir()
+    for name in ("GIT_AUTHOR", "GIT_COMMITTER"):
+        monkeypatch.setenv(f"{name}_NAME", "Test")
+        monkeypatch.setenv(f"{name}_EMAIL", "test@example.com")
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", "/dev/null")
+    monkeypatch.setenv("GITHUB_REPOSITORY", "example/tonable")
+    monkeypatch.setenv("GITHUB_OUTPUT", str(tmp_path / "output"))
+    subprocess.run(["git", "init", "--bare", tmp_path / "origin"], check=True)
+    git("init")
+    git("remote", "add", "origin", str(tmp_path / "origin"))
+    monkeypatch.chdir(work)
+    monkeypatch.setattr(starter, "on_pypi", lambda version: False)
+    commit("pyproject.toml", '[project]\nversion = "0.5.2"\n')
+    commit.git = git
+    return commit
+
+
+def planned():
+    starter.plan()
+    return Path(starter.os.environ["GITHUB_OUTPUT"]).read_text().splitlines()[-1]
+
+
+def test_draft_note_starts_nothing(release_repo):
+    release_repo("docs/releases/next.md", "Draft")
+    assert planned() == "tag="
+
+
+def test_new_note_starts_its_version(release_repo):
+    release_repo(NOTE, "Notes")
+    assert planned() == "tag=v0.5.2"
+
+
+def test_fix_after_a_failed_release_starts_it_again(release_repo):
+    release_repo(NOTE, "Notes")
+    release_repo("fix.py", "pass")
+    assert planned() == "tag=v0.5.2"
+
+
+def test_note_of_another_version_is_rejected(release_repo):
+    release_repo("docs/releases/v0.6.0.md", "Notes")
+    with pytest.raises(SystemExit, match="v0.5.2"):
+        starter.plan()
+
+
+def test_empty_note_is_rejected(release_repo):
+    release_repo(NOTE, "\n")
+    with pytest.raises(SystemExit, match="empty"):
+        starter.plan()
+
+
+def test_new_note_for_a_published_version_is_rejected(release_repo):
+    release_repo.git("push", "origin", "HEAD:refs/tags/v0.5.2")
+    release_repo(NOTE, "Notes")
+    with pytest.raises(SystemExit, match="already exists"):
+        starter.plan()
+
+
+def test_later_commits_do_not_repeat_a_release(release_repo):
+    release_repo(NOTE, "Notes")
+    release_repo.git("push", "origin", "HEAD:refs/tags/v0.5.2")
+    release_repo("later.py", "pass")
+    assert planned() == "tag="
+
+
+def test_version_already_on_pypi_is_rejected(release_repo, monkeypatch):
+    monkeypatch.setattr(starter, "on_pypi", lambda version: True)
+    release_repo(NOTE, "Notes")
+    with pytest.raises(SystemExit, match="PyPI"):
+        starter.plan()
+
+
+@pytest.fixture
+def gh_calls(release_repo, monkeypatch):
+    calls = []
+
+    def capture(*args):
+        calls.append(args)
+        return "tag-object"
+
+    monkeypatch.setattr(starter, "gh", capture)
+    monkeypatch.setenv("RELEASE_TAG", "v0.5.2")
+    release_repo(NOTE, "Notes")
+    return calls
+
+
+DISPATCH = ("workflow", "run", "release.yml")
+
+
+def test_tag_is_created_before_the_release_is_started(gh_calls):
+    starter.tag()
+    created, ref, dispatch = gh_calls
+    assert f"object={starter.os.environ['GITHUB_SHA']}" in created
+    assert "ref=refs/tags/v0.5.2" in ref and "sha=tag-object" in ref
+    assert dispatch[:3] == DISPATCH
+    assert dispatch[dispatch.index("--ref") + 1] == "v0.5.2"
+
+
+def test_rerun_keeps_the_tag_of_the_same_commit(gh_calls, release_repo):
+    release_repo.git("tag", "-a", "v0.5.2", "-m", "Tonable 0.5.2")
+    release_repo.git("push", "origin", "v0.5.2")
+    starter.tag()
+    assert [call[:3] for call in gh_calls] == [DISPATCH]
+
+
+def test_tag_of_another_commit_is_never_moved(gh_calls, release_repo):
+    release_repo.git("push", "origin", "HEAD:refs/tags/v0.5.2")
+    release_repo("later.py", "pass")
+    with pytest.raises(SystemExit, match="another commit"):
+        starter.tag()
+    assert gh_calls == []
